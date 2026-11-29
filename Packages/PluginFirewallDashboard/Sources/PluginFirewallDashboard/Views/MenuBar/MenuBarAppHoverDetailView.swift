@@ -1,3 +1,4 @@
+import AppKit
 import LumiUI
 import ProviderFirewall
 import SwiftUI
@@ -14,6 +15,7 @@ struct MenuBarAppHoverDetailView: View {
     let onRuleChange: () -> Void
 
     @State private var shouldAllow: Bool
+    @State private var isCopied = false
 
     init(
         row: MenuBarAppRowModel,
@@ -55,14 +57,43 @@ struct MenuBarAppHoverDetailView: View {
                     .font(.appBodyEmphasized)
                     .lineLimit(1)
 
-                Text(app.id)
-                    .font(.appCaption)
-                    .foregroundStyle(app.isSystemApp ? theme.warning : theme.textSecondary)
-                    .lineLimit(1)
-                    .truncationMode(.middle)
+                HStack(spacing: 4) {
+                    Text(app.id)
+                        .font(.appCaption)
+                        .foregroundStyle(app.isSystemApp ? theme.warning : theme.textSecondary)
+                        .lineLimit(1)
+                        .truncationMode(.middle)
+
+                    AppButton(
+                        systemImage: isCopied ? "checkmark.circle.fill" : "doc.on.doc",
+                        style: .ghost,
+                        size: .small,
+                        action: copyAppID
+                    )
+                    .help(isCopied ? String(localized: "Copied!") : String(localized: "Copy App ID"))
+                    .accessibilityIdentifier("netpause.app.hover.copyID.\(app.id)")
+                }
             }
 
             Spacer(minLength: 0)
+        }
+    }
+
+    // MARK: - Action
+
+    private func copyAppID() {
+        let pasteboard = NSPasteboard.general
+        pasteboard.clearContents()
+        pasteboard.setString(app.id, forType: .string)
+
+        withAnimation(.spring(response: 0.3, dampingFraction: 0.6)) {
+            isCopied = true
+        }
+
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
+            withAnimation(.spring(response: 0.3, dampingFraction: 0.6)) {
+                isCopied = false
+            }
         }
     }
 
