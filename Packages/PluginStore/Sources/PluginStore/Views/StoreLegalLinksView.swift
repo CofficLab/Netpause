@@ -21,28 +21,32 @@ struct StoreLegalLinksView: View {
     var body: some View {
         if let privacyURL = Self.privacyURL,
            let licenseURL = Self.licenseURL {
-            HStack(spacing: AppUI.Spacing.md) {
-                Link(destination: privacyURL) {
-                    Label {
-                        Text("Privacy Policy")
-                    } icon: {
-                        Image(systemName: "hand.raised.fill")
-                    }
-                    .font(AppUI.Typography.footnote)
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: AppUI.Spacing.md) {
+                    link(privacyURL, title: String(localized: "Privacy Policy"), icon: "hand.raised.fill")
+                    link(licenseURL, title: String(localized: "License Agreement"), icon: "doc.text.fill")
                 }
 
-                Link(destination: licenseURL) {
-                    Label {
-                        Text("License Agreement")
-                    } icon: {
-                        Image(systemName: "doc.text.fill")
-                    }
-                    .font(AppUI.Typography.footnote)
+                // 窄屏（iPhone）放不下时改为竖排，避免链接被截断。
+                VStack(spacing: AppUI.Spacing.xs) {
+                    link(privacyURL, title: String(localized: "Privacy Policy"), icon: "hand.raised.fill")
+                    link(licenseURL, title: String(localized: "License Agreement"), icon: "doc.text.fill")
                 }
             }
-            .foregroundStyle(theme.textSecondary)
+            .foregroundStyle(theme.primary)
             .buttonStyle(.plain)
             .frame(maxWidth: .infinity, alignment: .center)
+        }
+    }
+
+    private func link(_ url: URL, title: String, icon: String) -> some View {
+        Link(destination: url) {
+            Label {
+                Text(title)
+            } icon: {
+                Image(systemName: icon)
+            }
+            .font(AppUI.Typography.footnote)
         }
     }
 }

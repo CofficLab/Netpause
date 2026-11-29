@@ -70,7 +70,7 @@ struct StoreRestoreView: View {
                 .foregroundStyle(theme.primary)
                 .accessibilityHidden(true)
 
-            Text("Restore Purchases")
+            Text(String(localized: "Restore Purchases"))
                 .font(AppUI.Typography.title3)
                 .foregroundStyle(theme.textPrimary)
 
@@ -84,7 +84,7 @@ struct StoreRestoreView: View {
                     .foregroundStyle(theme.textTertiary)
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("Close")
+            .accessibilityLabel(Text(String(localized: "Close")))
         }
     }
 
@@ -96,26 +96,26 @@ struct StoreRestoreView: View {
         case .restoring:
             AppStatusBanner(
                 kind: .loading,
-                title: "Restoring Purchases",
-                message: "Verifying your purchase history…"
+                title: String(localized: "Restoring Purchases"),
+                message: String(localized: "Verifying your purchase history…")
             )
         case .success:
             AppStatusBanner(
                 kind: .success,
-                title: "Restore Complete",
-                message: "Purchases recovered. Relevant features are now unlocked."
+                title: String(localized: "Restore Complete"),
+                message: String(localized: "Purchases recovered. Relevant features are now unlocked.")
             )
         case .nothingFound:
             // 「恢复调用成功」不等于「找回了权益」——免费用户同样会走到这里。
             AppStatusBanner(
                 kind: .warning,
-                title: "No Purchases to Restore",
-                message: "No purchase history was found for this Apple ID. If you purchased on another device, sign in with the same Apple ID and try again."
+                title: String(localized: "No Purchases to Restore"),
+                message: String(localized: "No purchase history was found for this Apple ID. If you purchased on another device, sign in with the same Apple ID and try again.")
             )
         case .failed:
             AppStatusBanner(
                 kind: .error,
-                title: "Restore Failed",
+                title: String(localized: "Restore Failed"),
                 message: error?.localizedDescription ?? String(localized: "Something went wrong during restore. Try again later.")
             )
         }
@@ -126,11 +126,11 @@ struct StoreRestoreView: View {
         switch state {
         case .success, .nothingFound:
             HStack(spacing: AppUI.Spacing.sm) {
-                AppButton("Done", systemImage: "checkmark.circle.fill", style: .primary, fillsWidth: true) {
+                AppButton(String(localized: "Done"), systemImage: "checkmark.circle.fill", style: .primary, fillsWidth: true) {
                     dismiss()
                 }
 
-                AppButton("Retry", systemImage: "arrow.clockwise", style: .secondary, fillsWidth: true) {
+                AppButton(String(localized: "Retry"), systemImage: "arrow.clockwise", style: .secondary, fillsWidth: true) {
                     onReset()
                     onRestore()
                 }

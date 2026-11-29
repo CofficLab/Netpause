@@ -1,0 +1,844 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Netpause · 商店（产品原型）</title>
+<style>
+  :root {
+    --backdrop: #e9ebf0;
+    --content: #fbfbfd;
+    --sidebar: #f4f4f6;
+    --card: #f6f6f8;
+    --surface: #ffffff;
+    --text: #1d1d1f;
+    --text-2: #6e6e73;
+    --text-3: #98989d;
+    --divider: rgba(0, 0, 0, .08);
+    --border: rgba(0, 0, 0, .10);
+    --chip: rgba(0, 0, 0, .06);
+    --hover: rgba(0, 0, 0, .045);
+    --green: #2f9e63;
+    --green-hover: #268a55;
+    --green-strong: #1e7a4a;
+    --green-soft: rgba(47, 158, 99, .12);
+    --pro-tint: rgba(47, 158, 99, .07);
+    --recommend-border: rgba(47, 158, 99, .45);
+    --link: #0066cc;
+    --window-shadow: 0 24px 70px rgba(0, 0, 0, .28), 0 2px 8px rgba(0, 0, 0, .10);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --backdrop: #101012;
+      --content: #1b1b1d;
+      --sidebar: #252528;
+      --card: #26262a;
+      --surface: #2c2c31;
+      --text: #f0f0f2;
+      --text-2: #a6a6ad;
+      --text-3: #7c7c84;
+      --divider: rgba(255, 255, 255, .09);
+      --border: rgba(255, 255, 255, .14);
+      --chip: rgba(255, 255, 255, .09);
+      --hover: rgba(255, 255, 255, .055);
+      --green: #34c77b;
+      --green-hover: #2fb56e;
+      --green-strong: #7ee2ae;
+      --green-soft: rgba(52, 199, 123, .16);
+      --pro-tint: rgba(52, 199, 123, .09);
+      --recommend-border: rgba(52, 199, 123, .50);
+      --link: #4da3ff;
+      --window-shadow: 0 24px 70px rgba(0, 0, 0, .6);
+    }
+  }
+
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { height: 100%; }
+
+  body {
+    margin: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--backdrop);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Helvetica Neue", "Segoe UI", sans-serif;
+    font-size: 13px;
+    line-height: 1.35;
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ---------- Window ---------- */
+
+  .window {
+    position: relative;
+    display: flex;
+    width: min(1140px, 96vw);
+    height: min(940px, 92vh);
+    background: var(--content);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: var(--window-shadow);
+  }
+
+  .traffic {
+    position: absolute;
+    top: 14px;
+    left: 16px;
+    display: flex;
+    gap: 8px;
+    z-index: 20;
+  }
+
+  .traffic span {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    box-shadow: inset 0 0 0 .5px rgba(0, 0, 0, .15);
+  }
+
+  .red { background: #ff5f57; }
+  .yellow { background: #febc2e; }
+  .green-dot { background: #28c840; }
+
+  /* ---------- Sidebar ---------- */
+
+  .sidebar {
+    flex: 0 0 220px;
+    display: flex;
+    flex-direction: column;
+    padding: 52px 12px 14px;
+    background: var(--sidebar);
+    border-right: 1px solid var(--divider);
+  }
+
+  .app-head {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 4px 0 20px;
+  }
+
+  .app-icon {
+    width: 56px;
+    height: 56px;
+    margin-bottom: 9px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 14px;
+    background: linear-gradient(145deg, #7c6cf0, #5340d8);
+    box-shadow: 0 4px 10px rgba(83, 64, 216, .35);
+  }
+
+  .app-icon svg { width: 34px; height: 34px; }
+
+  .app-name { font-size: 15px; font-weight: 600; }
+  .app-version {
+    margin-top: 1px;
+    font-size: 11px;
+    color: var(--text-3);
+    text-align: center;
+  }
+
+  .nav { display: flex; flex-direction: column; gap: 2px; }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 30px;
+    padding: 0 10px;
+    border-radius: 6px;
+    color: var(--text);
+    font-size: 13px;
+    text-decoration: none;
+  }
+
+  .nav-item:hover { background: var(--hover); }
+  .nav-item.active { background: var(--chip); font-weight: 500; }
+
+  .nav-icon { display: flex; color: var(--text-2); }
+  .nav-icon svg { width: 16px; height: 16px; }
+
+  .proto {
+    margin-top: auto;
+    padding-top: 14px;
+    border-top: 1px solid var(--divider);
+  }
+
+  .proto-label {
+    margin: 0 2px 6px;
+    font-size: 10.5px;
+    color: var(--text-3);
+  }
+
+  .seg {
+    display: flex;
+    gap: 2px;
+    padding: 2px;
+    border-radius: 7px;
+    background: var(--chip);
+  }
+
+  .seg-btn {
+    flex: 1;
+    height: 24px;
+    border: 0;
+    border-radius: 5px;
+    background: transparent;
+    font-family: inherit;
+    font-size: 11.5px;
+    color: var(--text-2);
+    cursor: pointer;
+  }
+
+  .seg-btn.active {
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: 0 0 0 .5px var(--border), 0 1px 2px rgba(0, 0, 0, .12);
+  }
+
+  .seg-btn:focus-visible { outline: 2px solid var(--link); outline-offset: 1px; }
+
+  /* ---------- Content ---------- */
+
+  .content {
+    flex: 1;
+    min-width: 0;
+    overflow-y: auto;
+  }
+
+  .content::-webkit-scrollbar { width: 9px; }
+  .content::-webkit-scrollbar-thumb {
+    background: rgba(128, 128, 128, .3);
+    border-radius: 5px;
+    border: 2px solid transparent;
+    background-clip: content-box;
+  }
+
+  .page {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    max-width: 720px;
+    padding: 26px 32px 40px;
+  }
+
+  .group { display: flex; flex-direction: column; gap: 8px; }
+
+  .group-title {
+    margin: 0 0 0 2px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text-2);
+  }
+
+  .card { background: var(--card); border-radius: 12px; }
+
+  .row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+  }
+
+  .row-icon { display: flex; flex: 0 0 auto; color: var(--text-2); }
+  .row-icon svg { width: 18px; height: 18px; }
+
+  .row-text { flex: 1; min-width: 0; }
+  .row-title { font-size: 13px; font-weight: 600; }
+  .row-desc { margin-top: 1px; font-size: 11.5px; color: var(--text-2); }
+
+  .row-trailing { display: flex; align-items: center; gap: 10px; }
+
+  /* ---------- Pills ---------- */
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 22px;
+    padding: 0 9px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .pill svg { width: 11px; height: 11px; }
+
+  .pill-free { background: var(--chip); color: var(--text-2); }
+  .pill-pro { background: var(--green-soft); color: var(--green-strong); }
+
+  .pill-recommend {
+    height: 20px;
+    padding: 0 8px;
+    font-size: 10.5px;
+    letter-spacing: .2px;
+    color: #ffffff;
+    background: var(--green);
+  }
+
+  .pill-subscribed {
+    height: 30px;
+    padding: 0 12px;
+    border-radius: 7px;
+    font-size: 12px;
+    color: var(--green-strong);
+    background: var(--green-soft);
+  }
+
+  /* ---------- Buttons ---------- */
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 30px;
+    padding: 0 14px;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    user-select: none;
+    transition: background .15s, border-color .15s, transform .06s;
+  }
+
+  .btn:active { transform: scale(.985); }
+  .btn svg { width: 14px; height: 14px; }
+  .btn:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+  .btn[disabled] { opacity: .65; cursor: default; }
+
+  .btn-primary { background: var(--green); color: #ffffff; }
+  .btn-primary:hover { background: var(--green-hover); }
+
+  .btn-secondary {
+    background: var(--surface);
+    border-color: var(--border);
+    color: var(--text);
+  }
+
+  .btn-secondary:hover { background: var(--hover); }
+
+  .btn-sm { height: 26px; padding: 0 11px; font-size: 12px; }
+
+  .spinner {
+    width: 12px;
+    height: 12px;
+    border: 2px solid rgba(255, 255, 255, .35);
+    border-top-color: #ffffff;
+    border-radius: 50%;
+    animation: spin .7s linear infinite;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .spinner { animation-duration: 2.4s; }
+  }
+
+  /* ---------- Comparison ---------- */
+
+  .card.pad {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 16px 16px 8px;
+  }
+
+  .compare-head { display: flex; align-items: center; gap: 10px; padding: 2px 2px 2px; }
+
+  .spark { display: flex; color: var(--green); }
+  .spark svg { width: 19px; height: 19px; }
+
+  .compare-title { font-size: 14px; font-weight: 700; }
+  .compare-sub { margin-top: 1px; font-size: 11.5px; color: var(--text-2); }
+
+  .matrix {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    table-layout: fixed;
+  }
+
+  .matrix th,
+  .matrix td {
+    padding: 10px 12px;
+    border-top: 1px solid var(--divider);
+    font-size: 12.5px;
+    font-weight: 400;
+    text-align: left;
+  }
+
+  .matrix thead th { padding-top: 4px; padding-bottom: 8px; border-top: 0; }
+
+  .matrix .m-corner {
+    width: auto;
+    padding-left: 2px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-3);
+  }
+
+  .matrix .m-free { width: 92px; text-align: center; color: var(--text-2); }
+  .matrix .m-pro { width: 110px; text-align: center; background: var(--pro-tint); }
+
+  .matrix thead .m-free,
+  .matrix thead .m-pro { font-size: 11.5px; font-weight: 600; }
+
+  .matrix thead .m-pro {
+    color: var(--green-strong);
+    border-radius: 8px 8px 0 0;
+  }
+
+  .matrix tbody tr:last-child .m-pro { border-bottom-right-radius: 8px; }
+  .matrix tbody td.m-pro { color: var(--green-strong); font-weight: 600; }
+  .matrix td.m-free.muted { color: var(--text-3); }
+
+  .m-head-icon { display: inline-flex; margin-right: 4px; vertical-align: -2px; }
+  .m-head-icon svg { width: 13px; height: 13px; }
+
+  /* ---------- Plans ---------- */
+
+  .plans { display: flex; flex-direction: column; gap: 10px; }
+
+  .plan-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 14px 16px;
+    background: var(--card);
+    border: 1px solid transparent;
+    border-radius: 12px;
+  }
+
+  .plan-card.recommended {
+    border-color: var(--recommend-border);
+    background: linear-gradient(0deg, var(--pro-tint), var(--pro-tint)), var(--card);
+  }
+
+  .plan-info { min-width: 0; }
+  .plan-name-line { display: flex; align-items: center; gap: 8px; }
+  .plan-name { font-size: 13px; font-weight: 600; }
+
+  .plan-price {
+    display: flex;
+    align-items: baseline;
+    gap: 3px;
+    margin-top: 4px;
+  }
+
+  .amount { font-size: 22px; font-weight: 700; letter-spacing: -.3px; }
+  .period { font-size: 12px; color: var(--text-2); }
+  .plan-meta { margin-top: 2px; font-size: 11.5px; color: var(--text-2); }
+
+  .plan-action { flex: 0 0 auto; }
+
+  .fineprint {
+    margin: 2px 4px 0;
+    font-size: 11.5px;
+    line-height: 1.55;
+    color: var(--text-3);
+  }
+
+  .legal {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 4px;
+    font-size: 11.5px;
+  }
+
+  .legal a { color: var(--link); text-decoration: none; }
+  .legal a:hover { text-decoration: underline; }
+  .dot { color: var(--text-3); }
+
+  .bottom-space { height: 8px; }
+
+  /* ---------- Toast ---------- */
+
+  .toast {
+    position: absolute;
+    left: 50%;
+    bottom: 22px;
+    z-index: 30;
+    padding: 8px 14px;
+    border-radius: 8px;
+    background: rgba(30, 30, 32, .92);
+    color: #ffffff;
+    font-size: 12px;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transform: translate(-50%, 8px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .25);
+    transition: opacity .18s, transform .18s;
+  }
+
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  @media (max-width: 900px) {
+    .sidebar { flex-basis: 190px; }
+    .page { padding: 24px 22px 32px; }
+  }
+</style>
+</head>
+<body>
+<div class="window">
+  <div class="traffic" aria-hidden="true">
+    <span class="red"></span>
+    <span class="yellow"></span>
+    <span class="green-dot"></span>
+  </div>
+
+  <aside class="sidebar">
+    <div class="app-head">
+      <div class="app-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none">
+          <path d="M12 2.6l7.2 2.7v5.4c0 4.5-3.1 8.3-7.2 10.4-4.1-2.1-7.2-5.9-7.2-10.4V5.3L12 2.6z" fill="#ffffff"/>
+          <path d="M8.5 12.1l2.3 2.3 4.7-4.8" stroke="#34C77B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="app-name">Netpause</div>
+      <div class="app-version">v3.2.6 · Build 128</div>
+    </div>
+
+    <nav class="nav" aria-label="设置导航">
+      <a class="nav-item" href="#">
+        <span class="nav-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="13.5" cy="6.5" r=".9" fill="currentColor" stroke="none"/>
+            <circle cx="17.5" cy="10.5" r=".9" fill="currentColor" stroke="none"/>
+            <circle cx="8.5" cy="7.5" r=".9" fill="currentColor" stroke="none"/>
+            <circle cx="6.5" cy="12.5" r=".9" fill="currentColor" stroke="none"/>
+            <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.93 0 1.65-.75 1.65-1.69 0-.44-.18-.83-.44-1.12-.29-.29-.44-.65-.44-1.13a1.64 1.64 0 0 1 1.67-1.67h2c3.05 0 5.56-2.5 5.56-5.55C22 6 17.46 2 12 2z"/>
+          </svg>
+        </span>外观
+      </a>
+      <a class="nav-item" href="#">
+        <span class="nav-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/>
+            <circle cx="12" cy="12" r="3"/>
+          </svg>
+        </span>通用
+      </a>
+      <a class="nav-item active" href="#" aria-current="page">
+        <span class="nav-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2.5 7l2-4.5h15l2 4.5"/>
+            <path d="M2.5 7h19v2.2a3.1 3.1 0 0 1-6.2 0 3.1 3.1 0 0 1-6.6 0 3.1 3.1 0 0 1-6.2 0V7z"/>
+            <path d="M4 12.4V21h16v-8.6"/>
+            <path d="M9.5 21v-4a2 2 0 0 1 2-2h1a2 2 0 0 1 2 2v4"/>
+          </svg>
+        </span>商店
+      </a>
+      <a class="nav-item" href="#">
+        <span class="nav-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"/>
+            <path d="M12 11v5"/>
+            <circle cx="12" cy="8" r=".9" fill="currentColor" stroke="none"/>
+          </svg>
+        </span>关于
+      </a>
+    </nav>
+
+    <div class="proto">
+      <div class="proto-label">原型预览</div>
+      <div class="seg" role="group" aria-label="原型预览状态">
+        <button class="seg-btn active" data-preview="free">免费用户</button>
+        <button class="seg-btn" data-preview="pro">专业用户</button>
+      </div>
+    </div>
+  </aside>
+
+  <main class="content">
+    <div class="page">
+
+      <!-- 当前方案 -->
+      <section class="group">
+        <h2 class="group-title">订阅信息</h2>
+        <div class="card">
+          <div class="row">
+            <span class="row-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5l-5.9 3.1 1.2-6.5L2.5 9.5l6.6-.9 2.9-6z"/>
+              </svg>
+            </span>
+            <div class="row-text">
+              <div class="row-title">当前方案</div>
+              <div class="row-desc" id="planDesc">你正在使用免费方案</div>
+            </div>
+            <div class="row-trailing">
+              <span class="pill pill-free" id="planBadge">免费版</span>
+              <button class="btn btn-secondary btn-sm" id="manageBtn" hidden>管理订阅</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 功能对比 -->
+      <section class="group">
+        <h2 class="group-title">解锁完整体验</h2>
+        <div class="card pad">
+          <div class="compare-head">
+            <span class="spark" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9.94 15.5a2 2 0 0 0-1.44-1.44l-6.13-1.58a.5.5 0 0 1 0-.96l6.13-1.58A2 2 0 0 0 9.94 8.5l1.58-6.13a.5.5 0 0 1 .96 0l1.58 6.13a2 2 0 0 0 1.44 1.44l6.13 1.58a.5.5 0 0 1 0 .96l-6.13 1.58a2 2 0 0 0-1.44 1.44l-1.58 6.13a.5.5 0 0 1-.96 0z"/>
+                <path d="M20 3v4"/><path d="M22 5h-4"/>
+              </svg>
+            </span>
+            <div>
+              <div class="compare-title" id="compareTitle">升级到专业版</div>
+              <div class="compare-sub" id="compareSub">一次订阅，解锁全部专业功能</div>
+            </div>
+          </div>
+
+          <table class="matrix">
+            <thead>
+              <tr>
+                <th class="m-corner" scope="col">功能</th>
+                <th class="m-free" scope="col">
+                  <span class="m-head-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                      <circle cx="12" cy="8" r="3.4"/>
+                      <path d="M5 20c.6-3.5 3.4-5.5 7-5.5s6.4 2 7 5.5"/>
+                    </svg>
+                  </span>免费版
+                </th>
+                <th class="m-pro" scope="col">
+                  <span class="m-head-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M3 18h18l1.2-9.6-5.4 3.4L12 5l-4.8 6.8-5.4-3.4L3 18z"/>
+                    </svg>
+                  </span>专业版
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>按应用控制网络</td>
+                <td class="m-free">✓</td>
+                <td class="m-pro">✓</td>
+              </tr>
+              <tr>
+                <td>可阻止的应用数量</td>
+                <td class="m-free">最多 5 个</td>
+                <td class="m-pro">无限</td>
+              </tr>
+              <tr>
+                <td>支持持续开发</td>
+                <td class="m-free muted">—</td>
+                <td class="m-pro">✓</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 选择方案 -->
+      <section class="group">
+        <h2 class="group-title">选择方案</h2>
+
+        <div class="plans">
+          <div class="plan-card recommended">
+            <div class="plan-info">
+              <div class="plan-name-line">
+                <span class="plan-name">按年订阅</span>
+                <span class="pill pill-recommend">推荐 · 省 22%</span>
+              </div>
+              <div class="plan-price">
+                <span class="amount">¥28.00</span><span class="period">/年</span>
+              </div>
+              <div class="plan-meta">折合 ¥2.33/月</div>
+            </div>
+            <div class="plan-action">
+              <button class="btn btn-primary" id="btnAnnual">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M3 18h18l1.2-9.6-5.4 3.4L12 5l-4.8 6.8-5.4-3.4L3 18z"/>
+                </svg>
+                订阅年付
+              </button>
+              <span class="pill pill-subscribed" id="pillAnnual" hidden>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M5 12.5l4.5 4.5L19 7.5"/>
+                </svg>
+                已订阅
+              </span>
+            </div>
+          </div>
+
+          <div class="plan-card">
+            <div class="plan-info">
+              <div class="plan-name-line">
+                <span class="plan-name">按月订阅</span>
+              </div>
+              <div class="plan-price">
+                <span class="amount">¥3.00</span><span class="period">/月</span>
+              </div>
+              <div class="plan-meta">按月续费，可随时取消</div>
+            </div>
+            <div class="plan-action">
+              <button class="btn btn-secondary" id="btnMonthly">订阅月付</button>
+              <span class="pill pill-subscribed" id="pillMonthly" hidden>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M5 12.5l4.5 4.5L19 7.5"/>
+                </svg>
+                已订阅
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <p class="fineprint">
+          订阅会自动续期，除非在当前订阅周期结束前至少 24 小时取消。你可以随时在 App Store 的账户设置中管理或取消订阅。
+        </p>
+        <div class="legal">
+          <a href="#" data-noop>隐私政策</a><span class="dot">·</span><a href="#" data-noop>许可协议</a>
+        </div>
+      </section>
+
+      <!-- 恢复购买 -->
+      <section class="group">
+        <div class="card">
+          <div class="row">
+            <span class="row-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/>
+                <path d="M21 3v5h-5"/>
+              </svg>
+            </span>
+            <div class="row-text">
+              <div class="row-title">恢复购买</div>
+              <div class="row-desc">恢复在其他设备上完成的购买</div>
+            </div>
+            <div class="row-trailing">
+              <button class="btn btn-secondary btn-sm" id="btnRestore">恢复</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="bottom-space"></div>
+    </div>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</div>
+
+<script>
+  const state = { tier: 'free', purchased: null, busy: false };
+
+  const planBadge = document.getElementById('planBadge');
+  const planDesc = document.getElementById('planDesc');
+  const manageBtn = document.getElementById('manageBtn');
+  const compareTitle = document.getElementById('compareTitle');
+  const compareSub = document.getElementById('compareSub');
+  const btnAnnual = document.getElementById('btnAnnual');
+  const btnMonthly = document.getElementById('btnMonthly');
+  const pillAnnual = document.getElementById('pillAnnual');
+  const pillMonthly = document.getElementById('pillMonthly');
+  const btnRestore = document.getElementById('btnRestore');
+  const annualInner = btnAnnual.innerHTML;
+  const monthlyInner = btnMonthly.innerHTML;
+
+  const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+  const toast = document.getElementById('toast');
+  let toastTimer;
+  function showToast(message) {
+    toast.textContent = message;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('show'), 2400);
+  }
+
+  function render() {
+    const isPro = state.tier === 'pro';
+
+    planBadge.textContent = isPro ? '专业版' : '免费版';
+    planBadge.className = 'pill ' + (isPro ? 'pill-pro' : 'pill-free');
+    planDesc.textContent = isPro ? '订阅有效期至 2026年12月20日' : '你正在使用免费方案';
+    manageBtn.hidden = !isPro;
+
+    compareTitle.textContent = isPro ? '你的专业版权益' : '升级到专业版';
+    compareSub.textContent = isPro ? '你已解锁全部专业功能' : '一次订阅，解锁全部专业功能';
+
+    btnAnnual.hidden = state.busy || state.purchased === 'annual';
+    pillAnnual.hidden = state.purchased !== 'annual';
+    btnMonthly.hidden = state.busy || state.purchased === 'monthly';
+    pillMonthly.hidden = state.purchased !== 'monthly';
+  }
+
+  async function purchase(plan) {
+    if (state.busy) return;
+    state.busy = true;
+
+    const btn = plan === 'annual' ? btnAnnual : btnMonthly;
+    btn.innerHTML = '<span class="spinner" aria-hidden="true"></span>处理中…';
+    btnAnnual.disabled = true;
+    btnMonthly.disabled = true;
+
+    await sleep(1100);
+
+    state.busy = false;
+    state.tier = 'pro';
+    state.purchased = plan;
+    btnAnnual.disabled = false;
+    btnMonthly.disabled = false;
+    btn.innerHTML = plan === 'annual' ? annualInner : monthlyInner;
+
+    render();
+    showToast('已升级到专业版 · 感谢你的支持');
+  }
+
+  btnAnnual.addEventListener('click', () => purchase('annual'));
+  btnMonthly.addEventListener('click', () => purchase('monthly'));
+
+  manageBtn.addEventListener('click', () => {
+    showToast('将打开 App Store 的订阅管理页');
+  });
+
+  btnRestore.addEventListener('click', async () => {
+    showToast('正在从 App Store 恢复购买…');
+    await sleep(1400);
+    showToast('没有找到可恢复的购买');
+  });
+
+  document.querySelectorAll('[data-preview]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-preview]').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      const tier = btn.dataset.preview;
+      state.tier = tier;
+      state.purchased = tier === 'pro' ? (state.purchased ?? 'annual') : null;
+      render();
+    });
+  });
+
+  document.querySelectorAll('a[data-noop], .nav-item').forEach((link) => {
+    link.addEventListener('click', (event) => event.preventDefault());
+  });
+
+  // 支持通过 ?preview=pro 直接打开专业用户状态（便于演示与截图）。
+  if (new URLSearchParams(location.search).get('preview') === 'pro') {
+    state.tier = 'pro';
+    state.purchased = 'annual';
+    document.querySelectorAll('[data-preview]').forEach((b) => {
+      b.classList.toggle('active', b.dataset.preview === 'pro');
+    });
+  }
+
+  render();
+</script>
+</body>
+</html>

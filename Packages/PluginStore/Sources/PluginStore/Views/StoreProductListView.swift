@@ -24,7 +24,7 @@ struct StoreProductListView: View {
             if let loadError, state == .content {
                 AppStatusBanner(
                     kind: .warning,
-                    title: "Refresh Failed",
+                    title: String(localized: "Refresh Failed"),
                     message: loadError.localizedDescription
                 )
             }
@@ -34,7 +34,7 @@ struct StoreProductListView: View {
             if let purchaseError {
                 AppStatusBanner(
                     kind: .error,
-                    title: "Purchase Failed",
+                    title: String(localized: "Purchase Failed"),
                     message: purchaseError.localizedDescription
                 )
             }
@@ -71,11 +71,11 @@ struct StoreProductListView: View {
         VStack(spacing: AppUI.Spacing.sm) {
             AppStatusBanner(
                 kind: .error,
-                title: "Unable to Load Subscription Options",
+                title: String(localized: "Unable to Load Subscription Options"),
                 message: loadError?.localizedDescription ?? String(localized: "Check your network connection and try again.")
             )
 
-            AppButton("Retry", systemImage: "arrow.clockwise", style: .secondary, fillsWidth: true) {
+            AppButton(String(localized: "Retry"), systemImage: "arrow.clockwise", style: .secondary, fillsWidth: true) {
                 onRetry()
             }
         }

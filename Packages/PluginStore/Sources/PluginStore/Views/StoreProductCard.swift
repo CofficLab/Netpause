@@ -5,29 +5,48 @@ import SwiftUI
 
 /// 商品卡片：单个订阅档位的价格、周期与购买入口。
 ///
-/// 已购商品不隐藏，而是保留在原位并标记「已购买」——隐藏会让用户以为
-/// 订阅丢了，转而去做恢复购买。
+/// ## 推荐档位的呈现
+///
+/// 组内月价最低的档位带「推荐」徽标、省幅与主按钮，其余档位用次按钮
+/// 降权。用户不需要自己换算年付与月付哪个划算。
+///
+/// ## 已购商品保留原位
+///
+/// 已购档位不隐藏，而是标记「已订阅」——隐藏会让用户以为订阅丢了，
+/// 转而去做恢复购买。
 struct StoreProductCard: View {
     @LumiTheme private var theme
 
     let product: ProductDTO
     let isPurchased: Bool
     let isPurchasing: Bool
+    let isRecommended: Bool
+    let savingsPercent: Int?
     let onPurchase: () -> Void
 
     var body: some View {
-        HStack(alignment: .center, spacing: AppUI.Spacing.md) {
-            details
+        VStack(alignment: .leading, spacing: AppUI.Spacing.sm) {
+            titleRow
+            priceRow
 
-            Spacer(minLength: AppUI.Spacing.sm)
+            if !isPurchased, let equivalent = product.monthlyEquivalentPriceText {
+                Text(String(localized: "Equivalent to \(equivalent) per month"))
+                    .font(AppUI.Typography.caption1)
+                    .foregroundStyle(theme.textTertiary)
+            }
+
+            if let offer = product.subscription?.introductoryOffer {
+                trialLabel(offer)
+            }
 
             purchaseButton
+                .padding(.top, 2)
         }
         .padding(AppUI.Spacing.md)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(
             RoundedRectangle(cornerRadius: DesignTokens.Radius.sm, style: .continuous)
-                .fill(theme.appListRowBackground)
+                .fill(backgroundColor)
         )
         .overlay(
             RoundedRectangle(cornerRadius: DesignTokens.Radius.sm, style: .continuous)
@@ -37,52 +56,64 @@ struct StoreProductCard: View {
 
     // MARK: - Subviews
 
-    private var details: some View {
-        VStack(alignment: .leading, spacing: AppUI.Spacing.xs) {
-            HStack(spacing: AppUI.Spacing.xs) {
-                Text(product.displayName)
-                    .font(AppUI.Typography.bodyEmphasized)
-                    .foregroundStyle(theme.textPrimary)
+    private var titleRow: some View {
+        HStack(spacing: AppUI.Spacing.xs) {
+            Text(product.displayName)
+                .font(AppUI.Typography.bodyEmphasized)
+                .foregroundStyle(theme.textPrimary)
 
-                if isPurchased {
-                    purchasedBadge
-                }
+            if isRecommended, !isPurchased {
+                recommendedBadge
             }
 
-            HStack(alignment: .firstTextBaseline, spacing: 4) {
-                Text(product.displayPrice)
-                    .font(AppUI.Typography.title3)
-                    .foregroundStyle(theme.primary)
+            Spacer(minLength: 0)
+        }
+    }
 
-                if let period = periodLabel {
-                    Text(period)
-                        .font(AppUI.Typography.caption1)
-                        .foregroundStyle(theme.textSecondary)
-                }
+    private var priceRow: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 6) {
+            Text(product.displayPrice)
+                .font(AppUI.Typography.title3)
+                .foregroundStyle(theme.primary)
+
+            if let period = periodLabel {
+                Text(period)
+                    .font(AppUI.Typography.caption1)
+                    .foregroundStyle(theme.textSecondary)
             }
 
-            if let offer = product.subscription?.introductoryOffer {
-                trialLabel(offer)
+            Spacer(minLength: 0)
+
+            if !isPurchased, let savingsPercent {
+                savingsBadge(percent: savingsPercent)
             }
         }
     }
 
-    private var purchasedBadge: some View {
-        HStack(spacing: 3) {
-            Image(systemName: "checkmark.circle.fill")
-                .font(.system(size: 10))
-                .accessibilityHidden(true)
+    private var recommendedBadge: some View {
+        Text(String(localized: "Recommended"))
+            .font(AppUI.Typography.caption2)
+            .fontWeight(.semibold)
+            .foregroundStyle(.white)
+            .padding(.horizontal, 6)
+            .padding(.vertical, 2)
+            .background(
+                Capsule(style: .continuous)
+                    .fill(theme.primary)
+            )
+    }
 
-            Text("Purchased")
-                .font(AppUI.Typography.caption2)
-        }
-        .foregroundStyle(theme.success)
-        .padding(.horizontal, 6)
-        .padding(.vertical, 2)
-        .background(
-            Capsule(style: .continuous)
-                .fill(theme.success.opacity(0.14))
-        )
+    private func savingsBadge(percent: Int) -> some View {
+        Text(String(format: String(localized: "Save %lld%%"), percent))
+            .font(AppUI.Typography.caption2)
+            .fontWeight(.semibold)
+            .foregroundStyle(theme.success)
+            .padding(.horizontal, 6)
+            .padding(.vertical, 2)
+            .background(
+                Capsule(style: .continuous)
+                    .fill(theme.success.opacity(0.14))
+            )
     }
 
     private func trialLabel(_ offer: IntroductoryOfferDTO) -> some View {
@@ -91,7 +122,9 @@ struct StoreProductCard: View {
                 .font(.system(size: 10))
                 .accessibilityHidden(true)
 
-            Text(offer.paymentMode == "FreeTrial" ? String(localized: "Free trial included") : String(localized: "Introductory offer \(offer.displayPrice)"))
+            Text(offer.paymentMode == "FreeTrial"
+                 ? String(localized: "Free trial included")
+                 : String(localized: "Introductory offer \(offer.displayPrice)"))
                 .font(AppUI.Typography.caption1)
         }
         .foregroundStyle(theme.primary)
@@ -100,23 +133,45 @@ struct StoreProductCard: View {
     @ViewBuilder
     private var purchaseButton: some View {
         if isPurchasing {
-            ProgressView()
-                .controlSize(.small)
-                .frame(width: 72, height: 22)
+            HStack {
+                Spacer()
+                ProgressView()
+                    .controlSize(.small)
+                Spacer()
+            }
+            .frame(height: 26)
         } else if isPurchased {
-            Text("Subscribed")
+            Text(String(localized: "Subscribed"))
                 .font(AppUI.Typography.bodyEmphasized)
                 .foregroundStyle(theme.success)
-                .frame(minWidth: 72)
+                .frame(maxWidth: .infinity, minHeight: 26)
         } else {
-            AppButton("Subscribe", systemImage: "crown.fill", style: .primary, size: .small) {
+            AppButton(subscribeTitle, style: isRecommended ? .primary : .secondary, fillsWidth: true) {
                 onPurchase()
             }
         }
     }
 
+    // MARK: - Styling
+
+    private var backgroundColor: Color {
+        if isPurchased { return theme.success.opacity(0.06) }
+        if isRecommended { return theme.primary.opacity(0.06) }
+        return theme.appListRowBackground
+    }
+
     private var borderColor: Color {
-        isPurchased ? theme.success.opacity(0.35) : theme.appSubtleBorder
+        if isPurchased { return theme.success.opacity(0.35) }
+        if isRecommended { return theme.primary.opacity(0.35) }
+        return theme.appSubtleBorder
+    }
+
+    private var subscribeTitle: String {
+        switch product.subscription?.subscriptionPeriod.unit {
+        case "year": return String(localized: "Subscribe Annually")
+        case "month": return String(localized: "Subscribe Monthly")
+        default: return String(localized: "Subscribe")
+        }
     }
 
     /// 订阅周期文案（「每月」「每 3 个月」）。
@@ -140,7 +195,7 @@ struct StoreProductCard: View {
 
 // MARK: - 订阅组区块
 
-/// 订阅组区块：组内档位并排列出。
+/// 订阅组区块：组内档位依次列出，并标出推荐档位。
 struct StoreProductGroupSection: View {
     @LumiTheme private var theme
 
@@ -151,21 +206,11 @@ struct StoreProductGroupSection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: AppUI.Spacing.sm) {
-            HStack(spacing: AppUI.Spacing.xs) {
-                Text(group.displayName)
-                    .font(AppUI.Typography.callout)
-                    .foregroundStyle(theme.textPrimary)
-
-                Text(String(group.subscriptions.count))
-                    .font(AppUI.Typography.caption2)
-                    .foregroundStyle(theme.textTertiary)
-                    .padding(.horizontal, 5)
-                    .padding(.vertical, 1)
-                    .background(
-                        Capsule(style: .continuous)
-                            .fill(theme.textSecondary.opacity(0.12))
-                    )
-            }
+            Text(group.displayName)
+                .font(AppUI.Typography.caption1)
+                .fontWeight(.semibold)
+                .foregroundStyle(theme.textSecondary)
+                .textCase(.uppercase)
 
             VStack(spacing: AppUI.Spacing.sm) {
                 ForEach(group.subscriptions) { product in
@@ -173,11 +218,19 @@ struct StoreProductGroupSection: View {
                         product: product,
                         isPurchased: isPurchased(product.id),
                         isPurchasing: purchasingProductID == product.id,
+                        isRecommended: recommendation.recommendedProductID == product.id,
+                        savingsPercent: recommendation.recommendedProductID == product.id
+                            ? recommendation.savingsPercent
+                            : nil,
                         onPurchase: { onPurchase(product.id) }
                     )
                 }
             }
         }
+    }
+
+    private var recommendation: StorePlanRecommendation {
+        StorePlanPricing.recommendation(for: group.subscriptions)
     }
 }
 
