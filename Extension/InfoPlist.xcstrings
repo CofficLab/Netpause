@@ -33,6 +33,42 @@
             "state" : "translated",
             "value" : "Netpause 網絡擴展"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Netpause ネットワーク拡張"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Extensión de red de Netpause"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Netpause-Netzwerkerweiterung"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Extension réseau Netpause"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Extensão de rede do Netpause"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Netpause 네트워크 확장"
+          }
         }
       }
     },
@@ -93,6 +129,42 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "此擴展配合 Netpause 應用控制應用的網絡訪問。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この拡張は Netpause アプリと連携して、アプリのネットワークアクセスを制御します。"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta extensión funciona con la app Netpause para controlar el acceso de las apps a la red."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Erweiterung arbeitet mit der Netpause-App zusammen, um den Netzwerkzugriff von Apps zu steuern."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette extension fonctionne avec l’app Netpause pour contrôler l’accès réseau des apps."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esta extensão funciona com o app Netpause para controlar o acesso dos apps à rede."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 확장은 Netpause 앱과 함께 작동하여 앱의 네트워크 접근을 제어합니다."
           }
         }
       }
