@@ -215,7 +215,7 @@ enum NetpauseManifest {
             PluginAppSettings(),      // order 10：依赖 persistence
             PluginEventStore(),       // order 10：依赖 persistence
             PluginFirewall(),         // order 30：网络过滤、系统扩展与 IPC
-            PluginStore(),            // order 40：StoreKit 服务与权益
+            NetpauseStorePlugin(configuration: NetpauseStoreConfiguration.configuration), // order 40：共享商店插件 + StoreProviding 适配
             FirewallDashboardPlugin(), // order 60：贡献菜单栏 popover 主面板
             ThemePackPlugin(id: "com.yueyi.Netpause.plugin.theme-pack", policy: .enabledByDefault),
             // 「关于」入口（共享远程包 LumiPluginAbout，注入 Netpause 品牌配置）。

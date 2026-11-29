@@ -1,5 +1,5 @@
 {
-  "originHash" : "3f1ae0ee9dc24a52348f97932617a3a036e4cbc93ac7731f7dda6db210ed8efe",
+  "originHash" : "7634c63bffdbc72c6cc2bac4f6b51ede0449924240945aa648ec770c74e8da16",
   "pins" : [
     {
       "identity" : "lumifactory",
@@ -101,6 +101,15 @@
       }
     },
     {
+      "identity" : "lumipluginstore",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/lumi-softworks/LumiPluginStore.git",
+      "state" : {
+        "revision" : "4a2e0b8681fb000668638a73cb734fbef84609cb",
+        "version" : "1.0.1"
+      }
+    },
+    {
       "identity" : "lumipluginthemepack",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/lumi-softworks/LumiPluginThemePack.git",
@@ -132,8 +141,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/lumi-softworks/LumiStoreKit.git",
       "state" : {
-        "revision" : "cdbdb48bee59020c49e74c9045a5c7a6cdb50931",
-        "version" : "1.0.2"
+        "revision" : "885681b0da09d8708f13e9cd27131bf0b970ae42",
+        "version" : "1.0.4"
       }
     },
     {
