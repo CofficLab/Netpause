@@ -28,10 +28,64 @@ public final class AppSettingsStore: AppSettingsProviding {
     private var isPrepared = false
     private var changeContinuations: [UUID: AsyncStream<AppSettingsChange>.Continuation] = [:]
 
+    /// appId → 是否可管理；应用启停后整体失效（新装应用需要重新判定）。
+    private var manageableCache: [String: Bool] = [:]
+    private var workspaceTokens: [NSObjectProtocol] = []
+
     /// 使用共享容器初始化；启动后由插件调用 `prepare()`。
     public init(container: ModelContainer) {
         self.database = AppSettingDatabase(container: container)
         self.databaseURL = container.configurations.first?.url.path ?? "?"
+
+        let center = NSWorkspace.shared.notificationCenter
+        for name in [
+            NSWorkspace.didLaunchApplicationNotification,
+            NSWorkspace.didTerminateApplicationNotification,
+        ] {
+            workspaceTokens.append(center.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated {
+                    self?.manageableCache.removeAll(keepingCapacity: true)
+                }
+            })
+        }
+    }
+
+    // MARK: - 可管理判定
+
+    /// 是否为用户可管理的应用。
+    ///
+    /// 系统核心进程（如 com.apple.apsd 这类守护进程、程序坞/控制中心等
+    /// 系统后台代理）不属于用户认知里的「应用」；禁止它们会让系统网络、
+    /// 推送、iCloud 等功能异常。第三方后台进程保持可管理，避免误伤。
+    public func isManageable(_ appId: String) -> Bool {
+        let key = Self.canonical(appId)
+        guard !key.isEmpty else { return false }
+        if let cached = manageableCache[key] { return cached }
+        let value = Self.liveManageable(key)
+        manageableCache[key] = value
+        return value
+    }
+
+    private static func liveManageable(_ id: String) -> Bool {
+        if let app = NSWorkspace.shared.runningApplications.first(where: { $0.bundleIdentifier == id }) {
+            return app.activationPolicy == .regular || isUserLocation(app.bundleURL)
+        }
+        if NSWorkspace.shared.urlForApplication(withBundleIdentifier: id) != nil { return true }
+        return !isSystemProcessIdentifier(id)
+    }
+
+    /// LaunchServices 查不到应用实体时的兜底归类：`com.apple.*` 或无点
+    /// 代码标识（如 `netbiosd`、`ssh` 这类只有签名标识、没有 Bundle 的进程）
+    /// 视为系统进程。用户应用会先被运行表/LS 命中，不会走到这里。
+    static func isSystemProcessIdentifier(_ id: String) -> Bool {
+        id.hasPrefix("com.apple.") || !id.contains(".")
+    }
+
+    /// 位于系统路径内的后台代理（含系统内置）不算用户应用；
+    /// `/Applications`、`~/Applications` 等第三方位置的应用可管理。
+    private static func isUserLocation(_ url: URL?) -> Bool {
+        guard let path = url?.path else { return true }
+        return !(path.hasPrefix("/System/") || path.hasPrefix("/usr/") || path.hasPrefix("/Library/Apple/"))
     }
 
     /// 规则键归一化：`.com.apple.X` 与 `com.apple.X` 视为同一应用。
@@ -50,11 +104,16 @@ public final class AppSettingsStore: AppSettingsProviding {
 
     /// 载入全部规则到内存。插件在 onReady 阶段等待完成后才允许开始决策。
     public func prepare() async throws {
-        try await prepare(owners: NSWorkspace.shared.runningApplications.compactMap(\.bundleIdentifier))
+        try await prepare(
+            owners: NSWorkspace.shared.runningApplications.compactMap(\.bundleIdentifier),
+            canManage: { self.isManageable($0) }
+        )
     }
 
-    /// - Parameter owners: 用于把辅助进程规则折算到所属应用的运行中应用 id。
-    func prepare(owners: [String]) async throws {
+    /// - Parameters:
+    ///   - owners: 用于把辅助进程规则折算到所属应用的运行中应用 id。
+    ///   - canManage: 可管理判定；不可管理进程的规则不进入缓存（决策侧强制放行）。
+    func prepare(owners: [String], canManage: (String) -> Bool = { _ in true }) async throws {
         logger.debug("规则库路径 \(self.databaseURL, privacy: .public)")
         let snapshots = try await database.fetchAll()
         var next: [String: Bool] = [:]
@@ -84,6 +143,15 @@ public final class AppSettingsStore: AppSettingsProviding {
             }
         }
 
+        // 系统核心进程的规则永远不会生效（决策侧强制放行），不进入缓存：
+        // 列表与「已禁止」计数因此都不会再出现这些不可管理的进程。
+        // 磁盘行保留，避免误删用户数据。
+        let unmanaged = folded.keys.filter { !canManage($0) }
+        for key in unmanaged {
+            folded.removeValue(forKey: key)
+            absorbedBy.remove(key)
+        }
+
         rules = folded
         isPrepared = true
 
@@ -98,6 +166,9 @@ public final class AppSettingsStore: AppSettingsProviding {
 
         let denied = folded.filter { !$0.value }.count
         logger.notice("规则载入 \(folded.count) 条（拒绝 \(denied) 条）：\(folded.map { "\($0.key)=\($0.value)" }.sorted().joined(separator: ","), privacy: .public)")
+        if !unmanaged.isEmpty {
+            logger.notice("规则忽略（系统进程不可拦截）：\(unmanaged.sorted().joined(separator: ","), privacy: .public)")
+        }
     }
 
     // MARK: - 查询（纯内存）

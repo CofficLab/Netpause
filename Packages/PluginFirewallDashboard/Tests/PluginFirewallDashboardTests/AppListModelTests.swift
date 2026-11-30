@@ -104,6 +104,22 @@ struct MenuBarAppsModelTests {
         #expect(model.rows(for: .All).map(\.id) == ["com.alpha"])
     }
 
+    @Test("系统守护进程不建行：会话、规则与网速都忽略")
+    func hidesUnmanageableProcesses() {
+        let (model, catalog) = makeModel()
+        model.isManageable = { $0 != "com.apple.apsd" }
+
+        model.applySnapshot(
+            catalog: catalog,
+            sessionIds: ["com.apple.apsd", "com.alpha"],
+            deniedIds: ["com.apple.apsd"],
+            speeds: [speed("com.apple.apsd")]
+        )
+
+        #expect(model.rows(for: .All).map(\.id) == ["com.alpha"])
+        #expect(model.rows(for: .Rejected).isEmpty)
+    }
+
     private func speed(_ id: String) -> AppNetworkSpeed {
         AppNetworkSpeed(appId: id, downloadBytesPerSecond: 100, uploadBytesPerSecond: 0)
     }

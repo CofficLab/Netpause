@@ -70,6 +70,23 @@ struct AppListModelReloadTests {
         #expect(model.filteredApps(for: .All).map(\.id).first == "com.beta")
     }
 
+    @Test("系统守护进程不出现在应用列表")
+    func hidesUnmanageableApps() async throws {
+        let settings = MockSettings()
+        settings.unmanageable = ["com.apple.apsd"]
+        let events = MockEvents(appIdsSince: ["com.apple.apsd", "com.alpha"])
+        let catalog = StubCatalog()
+        let model = AppListModel()
+
+        await model.load(catalog: catalog, settings: settings, events: events)
+        #expect(model.filteredApps(for: .All).map(\.id) == ["com.alpha"])
+
+        // 即便库里残留系统进程的禁止规则，也不展示、不计数。
+        try await settings.setDeny("com.apple.apsd")
+        await model.load(catalog: catalog, settings: settings, events: events)
+        #expect(model.filteredApps(for: .Rejected).isEmpty)
+    }
+
     private func waitUntil(
         timeout: TimeInterval = 3,
         _ condition: () -> Bool
@@ -111,6 +128,11 @@ final class MockSettings: AppSettingsProviding {
     func shouldAllow(_ appId: String) async -> Bool { !denied.contains(appId) }
 
     func shouldAllowSync(_ appId: String) -> Bool { !denied.contains(appId) }
+
+    /// 不可管理的系统进程；默认全部可管理。
+    var unmanageable: Set<String> = []
+
+    func isManageable(_ appId: String) -> Bool { !unmanageable.contains(appId) }
 
     func setAllow(_ appId: String) async throws {
         denied.remove(appId)

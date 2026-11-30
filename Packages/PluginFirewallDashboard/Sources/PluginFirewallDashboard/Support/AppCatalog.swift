@@ -88,6 +88,8 @@ final class AppCatalog: AppResolving {
             )
         } else if let system = knownSystemApps[id] ?? SmartApp.getSystemApp(id) {
             app = system
+        } else if let installed = Self.installedApp(id) {
+            app = installed
         } else {
             app = SmartApp.unknownApp(id)
         }
@@ -146,6 +148,17 @@ final class AppCatalog: AppResolving {
             next[bundleID] = app
         }
         runningByID = next
+    }
+
+    /// 已安装但未运行的应用：让退出后仍在会话里的应用保持真实名称，
+    /// 避免「被禁止过、退出后显示未知、无法恢复」。
+    private static func installedApp(_ id: String) -> SmartApp? {
+        guard let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: id),
+              let bundle = Bundle(url: url) else { return nil }
+        let name = (bundle.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String)
+            ?? (bundle.object(forInfoDictionaryKey: "CFBundleName") as? String)
+            ?? url.deletingPathExtension().lastPathComponent
+        return SmartApp(id: id, name: name, bundleURL: url)
     }
 
     /// 精确保留旧 `SmartApp.getApp(_:)` 语义：先全等匹配，再允许

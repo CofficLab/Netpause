@@ -13,7 +13,8 @@ final class AppSettingsStoreTests: XCTestCase {
     private func makeStore() async throws -> (AppSettingsStore, ModelContainer) {
         let container = try PersistenceContainers.inMemoryAppSettings()
         let store = AppSettingsStore(container: container)
-        try await store.prepare()
+        // 测试用假 id：跳过真实系统的可管理判定，保持用例确定性。
+        try await store.prepare(owners: [])
         return (store, container)
     }
 
@@ -81,6 +82,36 @@ final class AppSettingsStoreTests: XCTestCase {
         XCTAssertFalse(reader.shouldAllowSync("com.apple.Safari"))
     }
 
+    /// 系统核心进程（守护进程等）不可管理：旧规则不进入缓存（决策放行、
+    /// 计数与列表都不再出现），但磁盘行保留，不做破坏性清理。
+    func testPrepareSkipsUnmanageableRulesInMemory() async throws {
+        let container = try PersistenceContainers.inMemoryAppSettings()
+        let database = AppSettingDatabase(container: container)
+        try await database.upsert(id: "com.apple.apsd", allowed: false)
+        try await database.upsert(id: "com.example.app", allowed: false)
+
+        let store = AppSettingsStore(container: container)
+        try await store.prepare(owners: [], canManage: { $0 != "com.apple.apsd" })
+
+        XCTAssertTrue(store.shouldAllowSync("com.apple.apsd"))
+        XCTAssertFalse(store.shouldAllowSync("com.example.app"))
+
+        let deniedCount = try await store.deniedAppsCount()
+        XCTAssertEqual(deniedCount, 1)
+        let rows = try await database.fetchAll()
+        XCTAssertEqual(Set(rows.map(\.appId)), ["com.apple.apsd", "com.example.app"])
+    }
+
+    /// 系统进程标识：Apple 自带守护进程与无点代码标识归类为系统进程；
+    /// 第三方后台进程保持可管理，避免误伤已有规则。
+    func testSystemProcessIdentifierClassification() {
+        XCTAssertTrue(AppSettingsStore.isSystemProcessIdentifier("com.apple.apsd"))
+        XCTAssertTrue(AppSettingsStore.isSystemProcessIdentifier("com.apple.cloudd"))
+        XCTAssertTrue(AppSettingsStore.isSystemProcessIdentifier("netbiosd"))
+        XCTAssertFalse(AppSettingsStore.isSystemProcessIdentifier("com.bot.pc.doubao.browser.helper"))
+        XCTAssertFalse(AppSettingsStore.isSystemProcessIdentifier("com.google.keystone.daemon"))
+    }
+
     func testDeleteRemovesRule() async throws {
         let (store, _) = try await makeStore()
         try await store.setDeny("x")
@@ -94,12 +125,12 @@ final class AppSettingsStoreTests: XCTestCase {
     func testPrepareHydratesRulesFromDisk() async throws {
         let container = try PersistenceContainers.inMemoryAppSettings()
         let writer = AppSettingsStore(container: container)
-        try await writer.prepare()
+        try await writer.prepare(owners: [])
         try await writer.setDeny("blocked.app")
 
         // 新实例模拟应用重启：prepare() 之后决策必须立刻命中规则。
         let reader = AppSettingsStore(container: container)
-        try await reader.prepare()
+        try await reader.prepare(owners: [])
         XCTAssertFalse(reader.shouldAllowSync("blocked.app"))
         XCTAssertTrue(reader.shouldAllowSync("unknown.app"))
     }
@@ -112,7 +143,7 @@ final class AppSettingsStoreTests: XCTestCase {
         try await database.upsert(id: ".com.apple.legacy", allowed: false)
 
         let store = AppSettingsStore(container: container)
-        try await store.prepare()
+        try await store.prepare(owners: [])
         XCTAssertFalse(store.shouldAllowSync("com.apple.legacy"))
         XCTAssertFalse(store.shouldAllowSync(".com.apple.legacy"))
         let snapshot = try await store.find(".com.apple.legacy")
@@ -137,7 +168,7 @@ final class AppSettingsStoreTests: XCTestCase {
         try await database.upsert(id: "com.apple.Safari", allowed: false)
 
         let store = AppSettingsStore(container: container)
-        try await store.prepare()
+        try await store.prepare(owners: [])
         XCTAssertFalse(store.shouldAllowSync("com.apple.Safari"))
         XCTAssertFalse(store.shouldAllowSync(".com.apple.Safari"))
     }
@@ -185,7 +216,7 @@ final class AppSettingsStoreTests: XCTestCase {
         XCTAssertFalse(asyncAllowed, "异步决策读缓存：规则已生效")
         XCTAssertTrue(store.shouldAllowSync("blocked.app"), "同步决策未 prepared 前回落默认允许")
 
-        try await store.prepare()
+        try await store.prepare(owners: [])
         XCTAssertFalse(store.shouldAllowSync("blocked.app"), "prepared 后同步决策命中规则")
     }
 

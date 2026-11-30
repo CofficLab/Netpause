@@ -136,6 +136,10 @@ final class MockSettings: AppSettingsProviding {
     func setDeny(_ appId: String) async throws {}
     func delete(_ appId: String) async throws {}
 
+    /// 系统进程判定脚本；默认全部可管理。
+    var manageability: (String) -> Bool = { _ in true }
+    func isManageable(_ appId: String) -> Bool { manageability(appId) }
+
     func observeChanges() -> AsyncStream<AppSettingsChange> {
         let id = UUID()
         return AsyncStream { continuation in
@@ -553,6 +557,27 @@ final class FirewallControllerTests: XCTestCase {
         XCTAssertEqual(events.created.count, 1)
         XCTAssertEqual(events.created.first?.appId, "com.apple.Safari")
         XCTAssertEqual(events.created.first?.sourceAppIdentifier, "com.apple.Safari")
+    }
+
+    func testPromptAlwaysAllowsUnmanageableSystemProcess() async throws {
+        let settings = MockSettings()
+        // 旧版本可能留下系统守护进程的禁止规则：决策必须无视它强制放行。
+        settings.allowRules["com.apple.apsd"] = false
+        settings.manageability = { $0 != "com.apple.apsd" }
+        let (controller, _, _, _, events) = makeController(settings: settings)
+
+        var decision: Bool?
+        controller.handlePrompt(
+            id: "com.apple.apsd",
+            hostname: "gateway.push.apple.com",
+            port: "5223",
+            direction: .outbound,
+            responseHandler: { decision = $0 }
+        )
+
+        XCTAssertEqual(decision, true)
+        try? await Task.sleep(for: .milliseconds(50))
+        XCTAssertEqual(events.created.first?.status, .allowed)
     }
 
     func testPromptBridgeForwardsToController() async throws {

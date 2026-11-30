@@ -35,9 +35,13 @@ final class AppListModel {
         guard let catalog, let settings else { return }
 
         // 辅助进程折叠到所属应用：会话集合与规则集合都按同一 appId 展示。
-        let eventAppIds = (events?.sessionAppIds ?? []).map { catalog.canonicalId(for: $0) }
-        let denied = ((try? await settings.deniedApps().map(\.appId)) ?? [])
-            .map { catalog.canonicalId(for: $0) }
+        // 系统守护进程等不可管理的进程不进入列表。
+        let eventAppIds = (events?.sessionAppIds ?? []).compactMap {
+            visibleId($0, catalog: catalog, settings: settings)
+        }
+        let denied = ((try? await settings.deniedApps().map(\.appId)) ?? []).compactMap {
+            visibleId($0, catalog: catalog, settings: settings)
+        }
         let deniedSet = Set(denied)
 
         let resolved = Set(eventAppIds).union(denied).compactMap { id -> SmartApp? in
@@ -48,6 +52,16 @@ final class AppListModel {
 
         apps = Self.sorted(resolved, deniedIds: deniedSet)
         deniedIds = deniedSet
+    }
+
+    /// 折叠到所属应用并过滤系统进程；保留时返回列表使用的规范 id。
+    private func visibleId(
+        _ id: String,
+        catalog: any AppResolving,
+        settings: any AppSettingsProviding
+    ) -> String? {
+        let canonical = catalog.canonicalId(for: id)
+        return settings.isManageable(canonical) ? canonical : nil
     }
 
     func filteredApps(for displayType: DisplayType) -> [SmartApp] {

@@ -656,7 +656,9 @@ final class FirewallController: FirewallProviding, SystemExtensionRequestHandlin
     ) {
         // 辅助进程归到所属应用：规则、事件与界面都只认「用户看到的应用」。
         let appId = identity.canonical(id)
-        let shouldAllow = settings.shouldAllowSync(appId)
+        // 系统核心进程（守护进程、系统后台代理）强制放行：禁止它们会让
+        // 系统网络、推送、iCloud 等功能异常，界面也不展示这些进程。
+        let shouldAllow = settings.isManageable(appId) ? settings.shouldAllowSync(appId) : true
         logger.debug("决策 \(appId, privacy: .public) shouldAllow=\(shouldAllow, privacy: .public)")
 
         // NETrafficDirection.any（raw 0）在契约中无对应 case，按入站处理；
