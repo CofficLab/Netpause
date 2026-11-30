@@ -16626,6 +16626,181 @@
         }
       }
     },
+    "Check Again" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Check Again"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重新检查"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重新檢查"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重新檢查"
+          }
+        },
+        "zh-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重新檢查"
+          }
+        }
+      }
+    },
+    "Checking…" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Checking…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在检查…"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在檢查…"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在檢查…"
+          }
+        },
+        "zh-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在檢查…"
+          }
+        }
+      }
+    },
+    "Extension Connection Lost" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Extension Connection Lost"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "扩展连接中断"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "擴展連接中斷"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "擴展連接中斷"
+          }
+        },
+        "zh-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "擴展連接中斷"
+          }
+        }
+      }
+    },
+    "Netpause can't communicate with its system extension. Firewall rules may not be applied until the connection is restored." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Netpause can't communicate with its system extension. Firewall rules may not be applied until the connection is restored."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Netpause 无法与系统扩展通信。防火墙规则可能在连接恢复前不生效。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Netpause 無法與系統擴展通訊。防火牆規則可能在連接恢復前不生效。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Netpause 無法與系統擴展通訊。防火牆規則可能在連接恢復前不生效。"
+          }
+        },
+        "zh-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Netpause 無法與系統擴展通訊。防火牆規則可能在連接恢復前不生效。"
+          }
+        }
+      }
+    },
+    "Quit and reopen Netpause. If this keeps happening, restart your Mac or turn the Netpause extension off and on in System Settings › Login Items & Extensions › Network Extensions." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quit and reopen Netpause. If this keeps happening, restart your Mac or turn the Netpause extension off and on in System Settings › Login Items & Extensions › Network Extensions."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "退出并重新打开 Netpause。如果问题持续，请重启 Mac，或在系统设置 › 登录项与扩展 › 网络扩展中关闭再开启 Netpause 扩展。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "退出並重新開啟 Netpause。如果問題持續，請重啟 Mac，或在系統設定 › 登入項目與擴展 › 網路擴展中關閉再開啟 Netpause 擴展。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "退出並重新開啟 Netpause。如果問題持續，請重啟 Mac，或在系統設定 › 登入項目與擴展 › 網路擴展中關閉再開啟 Netpause 擴展。"
+          }
+        },
+        "zh-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "退出並重新開啟 Netpause。如果問題持續，請重啟 Mac，或在系統設定 › 登入項目與擴展 › 網路擴展中關閉再開啟 Netpause 擴展。"
+          }
+        }
+      }
+    },
     "Firewall Event Log" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -17247,6 +17422,41 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Firewall Tidak Aktif"
+          }
+        }
+      }
+    },
+    "Firewall rules may not be applied" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Firewall rules may not be applied"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "防火墙规则可能未生效"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "防火牆規則可能未生效"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "防火牆規則可能未生效"
+          }
+        },
+        "zh-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "防火牆規則可能未生效"
           }
         }
       }
