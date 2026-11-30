@@ -1,5 +1,6 @@
 import AppKit
 import Observation
+import ProviderAppSettings
 import SwiftUI
 
 /// 应用解析能力：列表模型只依赖这一层，测试可注入替身。
@@ -7,8 +8,14 @@ import SwiftUI
 protocol AppResolving: AnyObject {
     func app(for id: String) -> SmartApp
     func icon(for id: String) -> NSImage?
+    /// 把辅助进程标识折叠到所属应用；测试替身直接原样返回。
+    func canonicalId(for id: String) -> String
     /// 应用集合变化（启动/退出）；订阅时立即推送一次当前版本。
     func observeChanges() -> AsyncStream<Void>
+}
+
+extension AppResolving {
+    func canonicalId(for id: String) -> String { id }
 }
 
 private struct AppCatalogEnvironmentKey: EnvironmentKey {
@@ -86,6 +93,13 @@ final class AppCatalog: AppResolving {
         }
         appsByID[id] = app
         return app
+    }
+
+    /// 运行中应用作为归属表，把 XPC 辅助进程折叠到所属应用。
+    ///
+    /// 与决策路径（`AppOwnerResolver`）同一规则，界面因此只出现一行。
+    func canonicalId(for id: String) -> String {
+        AppIdentity.owner(of: id, among: runningByID.keys)
     }
 
     /// 运行中应用的图标；无图标或未运行返回 nil（由调用方回退默认图标）。

@@ -1,4 +1,5 @@
 import AppKit
+import ProviderAppSettings
 import ProviderFirewall
 import Testing
 @testable import PluginFirewallDashboard
@@ -88,6 +89,21 @@ struct MenuBarAppsModelTests {
         #expect(model.rows[0].speed == nil)
     }
 
+    @Test("辅助进程与主应用合并为同一行")
+    func foldsHelperProcessesIntoOwner() {
+        let (model, catalog) = makeModel()
+        catalog.owners = ["com.alpha"]
+
+        model.applySnapshot(
+            catalog: catalog,
+            sessionIds: ["com.alpha.PasswordBreachAgent", ".com.alpha"],
+            deniedIds: [],
+            speeds: [speed("com.alpha.SearchHelper")]
+        )
+
+        #expect(model.rows(for: .All).map(\.id) == ["com.alpha"])
+    }
+
     private func speed(_ id: String) -> AppNetworkSpeed {
         AppNetworkSpeed(appId: id, downloadBytesPerSecond: 100, uploadBytesPerSecond: 0)
     }
@@ -105,12 +121,17 @@ struct MenuBarAppsModelTests {
 @MainActor
 final class StubCatalog: AppResolving {
     var apps: [String: SmartApp] = [:]
+    var owners: [String] = []
 
     func app(for id: String) -> SmartApp {
         apps[id] ?? SmartApp.unknownApp(id)
     }
 
     func icon(for id: String) -> NSImage? { nil }
+
+    func canonicalId(for id: String) -> String {
+        AppIdentity.owner(of: id, among: owners)
+    }
 
     func observeChanges() -> AsyncStream<Void> {
         AsyncStream { $0.finish() }

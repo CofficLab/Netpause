@@ -1,8 +1,59 @@
 import Foundation
 import Network
 import NetworkExtension
+import OSLog
 import Security
 import SwiftUI
+
+/// 责任进程映射：把 XPC 网络服务（如 com.apple.WebKit.Networking）归属到
+/// 发起它的应用（如 Safari）。
+///
+/// NetworkExtension 的审计令牌指向持有 socket 的进程；Safari 的网页连接由
+/// WebKit 网络 XPC 服务建立，直接解析只能得到 `com.apple.WebKit.Networking`。
+/// 内核导出的私有接口 `responsibility_get_pid_responsible_for_pid` 返回其
+/// 责任进程 pid（`launchctl procinfo` 里同名的 responsible pid）。符号或调用
+/// 不可用时返回 nil，调用方回退到原始 pid，行为与旧版一致。
+final class ProcessResponsibility: @unchecked Sendable {
+    static let shared = ProcessResponsibility()
+
+    private typealias Fn = @convention(c) (Int32) -> Int32
+
+    private let resolve: Fn?
+    private let lock = NSLock()
+    private var cache: [pid_t: pid_t] = [:]
+
+    private init() {
+        let handle = dlopen("/usr/lib/system/libsystem_kernel.dylib", RTLD_NOW)
+            ?? dlopen(nil, RTLD_NOW)
+        if let handle,
+           let symbol = dlsym(handle, "responsibility_get_pid_responsible_for_pid") {
+            resolve = unsafeBitCast(symbol, to: Fn.self)
+        } else {
+            resolve = nil
+        }
+    }
+
+    /// - Returns: 与 `pid` 不同的责任进程 pid；无法解析或指向自身时 nil。
+    func responsiblePid(of pid: pid_t) -> pid_t? {
+        lock.lock()
+        if let cached = cache[pid] {
+            lock.unlock()
+            return cached
+        }
+        lock.unlock()
+
+        guard let resolve else { return nil }
+        let result = pid_t(resolve(Int32(pid)))
+        // launchd 是系统守护进程的默认责任方，不代表真实应用，按无映射处理。
+        guard result > 0, result != pid, result != 1 else { return nil }
+
+        lock.lock()
+        cache[pid] = result
+        lock.unlock()
+        os_log(.debug, "🧭 responsible pid=\(pid, privacy: .public) -> \(result, privacy: .public)")
+        return result
+    }
+}
 
 /// 按审计令牌解析流的「源应用」标识。
 ///
@@ -118,6 +169,11 @@ extension NEFilterFlow {
     /// - Returns: 应用程序标识符字符串，如果无法获取则返回空字符串
     func getAppId() -> String {
         for pid in sourceAppPids() {
+            // XPC 网络服务把 socket 记在自己名下：先按责任进程归属到发起应用。
+            if let responsible = ProcessResponsibility.shared.responsiblePid(of: pid),
+               let identifier = AppIdentifierResolver.shared.identifier(forPid: responsible) {
+                return identifier
+            }
             if let identifier = AppIdentifierResolver.shared.identifier(forPid: pid) {
                 return identifier
             }

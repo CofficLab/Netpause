@@ -191,13 +191,16 @@ final class FirewallControllerTests: XCTestCase {
         system: MockSystemAdapter? = nil,
         ipc: MockIPCAdapter? = nil,
         settings: MockSettings? = nil,
-        events: MockEvents? = nil
+        events: MockEvents? = nil,
+        identity: AppOwnerResolver = .shared
     ) -> (FirewallController, MockSystemAdapter, MockIPCAdapter, MockSettings, MockEvents) {
         let system = system ?? MockSystemAdapter()
         let ipc = ipc ?? MockIPCAdapter()
         let settings = settings ?? MockSettings()
         let events = events ?? MockEvents()
-        let controller = FirewallController(system: system, ipc: ipc, settings: settings, events: events)
+        let controller = FirewallController(
+            system: system, ipc: ipc, settings: settings, events: events, identity: identity
+        )
         return (controller, system, ipc, settings, events)
     }
 
@@ -527,6 +530,29 @@ final class FirewallControllerTests: XCTestCase {
         XCTAssertEqual(events.created.count, 1)
         XCTAssertEqual(events.created.first?.status, .rejected)
         XCTAssertEqual(events.created.first?.direction, .inbound)
+    }
+
+    func testPromptFoldsHelperProcessIntoOwningAppRule() async throws {
+        let identity = AppOwnerResolver(owners: ["com.apple.Safari"], observesWorkspace: false)
+        let settings = MockSettings()
+        settings.allowRules["com.apple.Safari"] = false
+        let (controller, _, _, _, events) = makeController(settings: settings, identity: identity)
+
+        var decision: Bool?
+        controller.handlePrompt(
+            id: "com.apple.Safari.PasswordBreachAgent",
+            hostname: "ocsp.apple.com",
+            port: "443",
+            direction: .outbound,
+            responseHandler: { decision = $0 }
+        )
+
+        // 辅助进程按所属应用的规则拒绝，事件也只记在 Safari 名下。
+        XCTAssertEqual(decision, false)
+        try? await Task.sleep(for: .milliseconds(50))
+        XCTAssertEqual(events.created.count, 1)
+        XCTAssertEqual(events.created.first?.appId, "com.apple.Safari")
+        XCTAssertEqual(events.created.first?.sourceAppIdentifier, "com.apple.Safari")
     }
 
     func testPromptBridgeForwardsToController() async throws {

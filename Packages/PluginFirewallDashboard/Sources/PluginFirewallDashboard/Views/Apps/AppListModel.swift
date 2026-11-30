@@ -34,8 +34,10 @@ final class AppListModel {
     private func reload() async {
         guard let catalog, let settings else { return }
 
-        let eventAppIds = events?.sessionAppIds ?? []
-        let denied = (try? await settings.deniedApps().map(\.appId)) ?? []
+        // 辅助进程折叠到所属应用：会话集合与规则集合都按同一 appId 展示。
+        let eventAppIds = (events?.sessionAppIds ?? []).map { catalog.canonicalId(for: $0) }
+        let denied = ((try? await settings.deniedApps().map(\.appId)) ?? [])
+            .map { catalog.canonicalId(for: $0) }
         let deniedSet = Set(denied)
 
         let resolved = Set(eventAppIds).union(denied).compactMap { id -> SmartApp? in

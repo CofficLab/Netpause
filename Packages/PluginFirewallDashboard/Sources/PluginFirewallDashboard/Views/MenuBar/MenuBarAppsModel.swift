@@ -126,16 +126,22 @@ final class MenuBarAppsModel {
 
     // MARK: - 状态应用
 
+    /// 列表按「所属应用」建行：XPC 辅助进程与主应用合并为同一行。
+    private func canonical(_ id: String) -> String {
+        catalog?.canonicalId(for: id) ?? id
+    }
+
     private func applySessionIds(_ ids: [String]) {
-        let next = Set(ids)
+        let next = Set(ids.map(canonical))
         guard next != sessionIds else { return }
         sessionIds = next
         rebuildRows()
     }
 
     private func applyDeniedIds(_ ids: Set<String>) {
-        guard ids != deniedIds else { return }
-        deniedIds = ids
+        let next = Set(ids.map(canonical))
+        guard next != deniedIds else { return }
+        deniedIds = next
         rebuildRows()
     }
 
@@ -143,7 +149,14 @@ final class MenuBarAppsModel {
         var speedByID: [String: AppNetworkSpeed] = [:]
         speedByID.reserveCapacity(speeds.count)
         for speed in speeds {
-            speedByID[speed.appId] = speed
+            let appId = canonical(speed.appId)
+            let download = (speedByID[appId]?.downloadBytesPerSecond ?? 0) + speed.downloadBytesPerSecond
+            let upload = (speedByID[appId]?.uploadBytesPerSecond ?? 0) + speed.uploadBytesPerSecond
+            speedByID[appId] = AppNetworkSpeed(
+                appId: appId,
+                downloadBytesPerSecond: download,
+                uploadBytesPerSecond: upload
+            )
         }
 
         let nextLive = Set(speedByID.keys)

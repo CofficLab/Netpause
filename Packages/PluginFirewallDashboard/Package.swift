@@ -41,7 +41,7 @@ let package = Package(
         ),
         .testTarget(
             name: "PluginFirewallDashboardTests",
-            dependencies: ["PluginFirewallDashboard"]
+            dependencies: ["PluginFirewallDashboard", .product(name: "ProviderAppSettings", package: "ProviderAppSettings")]
         )
     ]
 )

@@ -1,3 +1,4 @@
+import AppKit
 import Foundation
 import OSLog
 import ProviderAppSettings
@@ -16,6 +17,7 @@ import SwiftData
 @MainActor
 public final class AppSettingsStore: AppSettingsProviding {
     private let database: AppSettingDatabase
+    private let databaseURL: String
     private let logger = Logger(
         subsystem: "com.yueyi.Netpause.PluginAppSettings",
         category: "store"
@@ -29,6 +31,7 @@ public final class AppSettingsStore: AppSettingsProviding {
     /// 使用共享容器初始化；启动后由插件调用 `prepare()`。
     public init(container: ModelContainer) {
         self.database = AppSettingDatabase(container: container)
+        self.databaseURL = container.configurations.first?.url.path ?? "?"
     }
 
     /// 规则键归一化：`.com.apple.X` 与 `com.apple.X` 视为同一应用。
@@ -47,6 +50,12 @@ public final class AppSettingsStore: AppSettingsProviding {
 
     /// 载入全部规则到内存。插件在 onReady 阶段等待完成后才允许开始决策。
     public func prepare() async throws {
+        try await prepare(owners: NSWorkspace.shared.runningApplications.compactMap(\.bundleIdentifier))
+    }
+
+    /// - Parameter owners: 用于把辅助进程规则折算到所属应用的运行中应用 id。
+    func prepare(owners: [String]) async throws {
+        logger.debug("规则库路径 \(self.databaseURL, privacy: .public)")
         let snapshots = try await database.fetchAll()
         var next: [String: Bool] = [:]
         next.reserveCapacity(snapshots.count)
@@ -61,8 +70,34 @@ public final class AppSettingsStore: AppSettingsProviding {
                 next[key] = snapshot.allowed
             }
         }
-        rules = next
+
+        // 辅助进程键折算到所属应用：旧版本按进程 id 存下的规则
+        // （如 com.apple.Safari.SafeBrowsing）必须能匹配折叠后的决策 id。
+        var folded: [String: Bool] = [:]
+        var absorbedBy: Set<String> = []
+        for (key, allowed) in next {
+            let owner = AppIdentity.owner(of: key, among: owners)
+            // 同一应用的多条规则合并：任一拒绝即拒绝。
+            folded[owner] = (folded[owner] ?? true) && allowed
+            if owner != key {
+                absorbedBy.insert(owner)
+            }
+        }
+
+        rules = folded
         isPrepared = true
+
+        for owner in absorbedBy.sorted() {
+            let absorbed = next.keys.filter { $0 != owner && AppIdentity.owner(of: $0, among: owners) == owner }
+            for legacyKey in absorbed {
+                try? await database.delete(id: legacyKey)
+            }
+            try? await database.upsert(id: owner, allowed: folded[owner] ?? false)
+            logger.notice("规则迁移 \(absorbed.sorted().joined(separator: ","), privacy: .public) -> \(owner, privacy: .public)")
+        }
+
+        let denied = folded.filter { !$0.value }.count
+        logger.notice("规则载入 \(folded.count) 条（拒绝 \(denied) 条）：\(folded.map { "\($0.key)=\($0.value)" }.sorted().joined(separator: ","), privacy: .public)")
     }
 
     // MARK: - 查询（纯内存）
@@ -109,6 +144,7 @@ public final class AppSettingsStore: AppSettingsProviding {
         let key = Self.canonical(appId)
         try await database.upsert(id: key, allowed: true)
         rules[key] = true
+        logger.notice("规则写入 \(key, privacy: .public) allow=true")
         notify(.didAllow(appId: appId))
     }
 
@@ -116,6 +152,7 @@ public final class AppSettingsStore: AppSettingsProviding {
         let key = Self.canonical(appId)
         try await database.upsert(id: key, allowed: false)
         rules[key] = false
+        logger.notice("规则写入 \(key, privacy: .public) allow=false")
         notify(.didDeny(appId: appId))
     }
 

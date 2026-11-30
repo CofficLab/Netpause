@@ -54,15 +54,24 @@ final class TrackedFlowTable: @unchecked Sendable {
     }
 
     /// 取出某应用的全部存量流并从表中移除。
+    ///
+    /// 规则按「所属应用」落键（如 com.apple.Safari），而流的 appId 可能是
+    /// 其 XPC 辅助进程（com.apple.Safari.PasswordBreachAgent）；以 "." 为边界
+    /// 的子进程一并视为同一应用。
     func removeFlows(forAppId appId: String) -> [NEFilterSocketFlow] {
         let key = Self.canonical(appId)
 
         lock.lock()
         defer { lock.unlock() }
         let matchedIDs = entries
-            .filter { Self.canonical($0.value.appId) == key }
+            .filter { Self.belongs(to: key, flowAppId: $0.value.appId) }
             .map(\.key)
         return matchedIDs.compactMap { entries.removeValue(forKey: $0)?.flow }
+    }
+
+    private static func belongs(to appId: String, flowAppId: String) -> Bool {
+        let id = canonical(flowAppId)
+        return id == appId || id.hasPrefix(appId + ".")
     }
 
     func removeAll() {
@@ -274,9 +283,12 @@ class FilterDataProvider: NEFilterDataProvider, @unchecked Sendable {
         let handle = FlowHandle(flow: flow)
         let appId = flow.getAppId()
 
+        os_log(.debug, "🛡️ newFlow app=\(appId, privacy: .public) host=\(flow.getHostname(), privacy: .public)")
+
         // Ask the app to prompt the user
         let prompted = self.ipc.promptUser(flow: flow) { (allow: Bool) in
             guard gate.claim() else { return }
+            os_log(.debug, "🛡️ verdict app=\(appId, privacy: .public) allow=\(allow, privacy: .public)")
 
             if allow {
                 self.trackAllowedFlow(handle.flow, appId: appId)

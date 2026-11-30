@@ -24,6 +24,7 @@ final class FirewallController: FirewallProviding, SystemExtensionRequestHandlin
     private let ipc: any FirewallIPCServing
     private let settings: any AppSettingsProviding
     private let events: any FirewallEventsProviding
+    private let identity: AppOwnerResolver
     private let logger = Logger(subsystem: "com.yueyi.Netpause.PluginFirewall", category: "firewall")
 
     private var filterObserverToken: Any?
@@ -56,12 +57,14 @@ final class FirewallController: FirewallProviding, SystemExtensionRequestHandlin
         ipc: any FirewallIPCServing,
         settings: any AppSettingsProviding,
         events: any FirewallEventsProviding,
-        initialState: FirewallState = .unknown
+        initialState: FirewallState = .unknown,
+        identity: AppOwnerResolver = .shared
     ) {
         self.system = system
         self.ipc = ipc
         self.settings = settings
         self.events = events
+        self.identity = identity
         self.state = initialState
         self.snapshot = FirewallSnapshot(state: initialState)
 
@@ -651,7 +654,10 @@ final class FirewallController: FirewallProviding, SystemExtensionRequestHandlin
         direction: NETrafficDirection,
         responseHandler: @escaping (Bool) -> Void
     ) {
-        let shouldAllow = settings.shouldAllowSync(id)
+        // 辅助进程归到所属应用：规则、事件与界面都只认「用户看到的应用」。
+        let appId = identity.canonical(id)
+        let shouldAllow = settings.shouldAllowSync(appId)
+        logger.debug("决策 \(appId, privacy: .public) shouldAllow=\(shouldAllow, privacy: .public)")
 
         // NETrafficDirection.any（raw 0）在契约中无对应 case，按入站处理；
         // 实际 FilterDataProvider 只产生 inbound/outbound。
@@ -659,14 +665,14 @@ final class FirewallController: FirewallProviding, SystemExtensionRequestHandlin
             direction == .outbound ? .outbound : .inbound
 
         let event = FirewallEventSnapshot(
-            id: id,
+            id: appId,
             time: .now,
             address: hostname,
             port: port,
-            sourceAppIdentifier: id,
+            sourceAppIdentifier: appId,
             status: shouldAllow ? .allowed : .rejected,
             direction: trafficDirection,
-            appId: id
+            appId: appId
         )
 
         responseHandler(shouldAllow)

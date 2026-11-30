@@ -57,6 +57,30 @@ final class AppSettingsStoreTests: XCTestCase {
         XCTAssertEqual(Set(all.map(\.appId)), ["a", "b", "c"])
     }
 
+    /// 旧版本按辅助进程 id 落库的规则在载入时折算到所属应用：
+    /// 决策按折叠后的 id 查询，库里的规则也必须跟着迁移。
+    func testPrepareFoldsHelperRulesIntoOwnerApp() async throws {
+        let container = try PersistenceContainers.inMemoryAppSettings()
+        let database = AppSettingDatabase(container: container)
+        try await database.upsert(id: "com.apple.Safari.SafeBrowsing", allowed: false)
+        try await database.upsert(id: "com.apple.Safari.SearchHelper", allowed: true)
+
+        let store = AppSettingsStore(container: container)
+        try await store.prepare(owners: ["com.apple.Safari"])
+
+        // 任一辅助进程被拒绝，所属应用即拒绝。
+        XCTAssertFalse(store.shouldAllowSync("com.apple.Safari"))
+
+        let rows = try await database.fetchAll()
+        XCTAssertEqual(rows.map(\.appId), ["com.apple.Safari"])
+        XCTAssertEqual(rows.first?.allowed, false)
+
+        // 重启后（辅助进程未运行）规则仍是折叠后的规范键。
+        let reader = AppSettingsStore(container: container)
+        try await reader.prepare(owners: [])
+        XCTAssertFalse(reader.shouldAllowSync("com.apple.Safari"))
+    }
+
     func testDeleteRemovesRule() async throws {
         let (store, _) = try await makeStore()
         try await store.setDeny("x")
