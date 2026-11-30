@@ -147,6 +147,11 @@ protocol FirewallIPCServing: AnyObject {
     ///
     /// 主动 `unregister()` 与注册失败不会触发。用于触发上层重新关联 IPC。
     var connectionLossHandler: (@MainActor () -> Void)? { get set }
+
+    /// 推送规则变更给 Extension（用于断开存量连接）。
+    ///
+    /// 未关联或推送失败时静默降级：规则本身已持久化，新流仍会按新规则决策。
+    func pushRuleChange(appId: String, allowed: Bool)
 }
 
 /// 生产 IPC 适配器：App 客户端角色（迁移自旧 `IPCConnection` 的
@@ -245,6 +250,22 @@ final class NSXPCFirewallIPCAdapter: FirewallIPCServing {
         registry.clearAll()
         connection?.invalidate()
         connection = nil
+    }
+
+    func pushRuleChange(appId: String, allowed: Bool) {
+        guard let connection else {
+            logger.error("IPC updateRule: 未关联 Extension，规则变更未推送")
+            return
+        }
+
+        let logger = self.logger
+        guard let providerProxy = connection.remoteObjectProxyWithErrorHandler({ error in
+            logger.error("IPC updateRule: 推送失败 \(error.localizedDescription, privacy: .public)")
+        }) as? ProviderCommunication else {
+            logger.error("IPC updateRule: 无法创建 ProviderCommunication 代理")
+            return
+        }
+        providerProxy.updateRule(appId: appId, allowed: allowed)
     }
 
     /// 连接失效/中断：注册前让门闩失败，注册后上报意外断开。

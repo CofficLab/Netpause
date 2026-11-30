@@ -16,6 +16,9 @@ class IPCConnection: NSObject {
     weak var delegate: AppCommunication?
     
     nonisolated(unsafe) static let shared = IPCConnection()
+
+    /// App 推送的规则变更（由 FilterDataProvider 在 startFilter 时接管）。
+    nonisolated(unsafe) var ruleUpdateHandler: (@Sendable (String, Bool) -> Void)?
     
     /**
         The NetworkExtension framework registers a Mach service with the name in the system extension's NEMachServiceName Info.plist key.
@@ -177,5 +180,10 @@ extension IPCConnection: ProviderCommunication {
     func register(_ completionHandler: @escaping (Bool) -> Void) {
         os_log("IPC.App registered")
         completionHandler(true)
+    }
+
+    func updateRule(appId: String, allowed: Bool) {
+        os_log("\(Self.logPrefix)🔁 updateRule \(appId, privacy: .public) allowed=\(allowed, privacy: .public)")
+        ruleUpdateHandler?(appId, allowed)
     }
 }

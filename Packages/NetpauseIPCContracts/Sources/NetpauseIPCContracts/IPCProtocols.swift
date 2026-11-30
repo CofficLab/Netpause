@@ -8,6 +8,12 @@ import NetworkExtension
 @objc public protocol ProviderCommunication {
     /// Extension 侧注册回调：App 首次关联时调用，返回是否成功。
     func register(_ completionHandler: @escaping (Bool) -> Void)
+
+    /// 规则变更推送：Extension 据此断开该应用的存量连接。
+    /// - Parameters:
+    ///   - appId: 应用标识符。
+    ///   - allowed: 变更后的规则（true=允许）。
+    func updateRule(appId: String, allowed: Bool)
 }
 
 /// Provider（Extension）--> App IPC 契约。

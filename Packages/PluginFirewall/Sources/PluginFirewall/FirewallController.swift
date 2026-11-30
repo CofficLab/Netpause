@@ -28,6 +28,7 @@ final class FirewallController: FirewallProviding, SystemExtensionRequestHandlin
 
     private var filterObserverToken: Any?
     private var appActivationObserverToken: Any?
+    private var ruleObservationTask: Task<Void, Never>?
     private var snapshotContinuations: [UUID: AsyncStream<FirewallSnapshot>.Continuation] = [:]
     private var awaitingApproval = false
     private var ipcRecoveryTask: Task<Void, Never>?
@@ -365,6 +366,7 @@ final class FirewallController: FirewallProviding, SystemExtensionRequestHandlin
     func startObserving() {
         guard filterObserverToken == nil else { return }
         startFilterHealthMonitoring()
+        startRuleChangeObservation()
         filterObserverToken = system.addFilterConfigurationObserver { [weak self] in
             // 配置变了必须重新加载偏好再判断：`NEFilterManager` 的属性是
             // 进程内副本，直接读会拿到上一次的旧值。
@@ -379,6 +381,26 @@ final class FirewallController: FirewallProviding, SystemExtensionRequestHandlin
         ) { [weak self] _ in
             Task { @MainActor in
                 await self?.refresh()
+            }
+        }
+    }
+
+    /// 订阅规则变更并推送给 Extension，用于立刻断开规则刚被拒绝的应用的存量连接。
+    ///
+    /// 允许（含删除规则）也推送：扩展侧会把流从断流登记表外的状态恢复一致，
+    /// 保持两侧规则视图同步。
+    private func startRuleChangeObservation() {
+        guard ruleObservationTask == nil else { return }
+        ruleObservationTask = Task { [weak self] in
+            guard let self else { return }
+            for await change in self.settings.observeChanges() {
+                if Task.isCancelled { return }
+                switch change {
+                case let .didAllow(appId):
+                    self.ipc.pushRuleChange(appId: appId, allowed: true)
+                case let .didDeny(appId):
+                    self.ipc.pushRuleChange(appId: appId, allowed: false)
+                }
             }
         }
     }
@@ -482,6 +504,8 @@ final class FirewallController: FirewallProviding, SystemExtensionRequestHandlin
         ipcRecoveryTask = nil
         healthTask?.cancel()
         healthTask = nil
+        ruleObservationTask?.cancel()
+        ruleObservationTask = nil
         ipc.connectionLossHandler = nil
         if let token = filterObserverToken {
             system.removeFilterConfigurationObserver(token)

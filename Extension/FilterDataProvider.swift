@@ -3,10 +3,82 @@ import Network
 import NetworkExtension
 import os.log
 
+/// 已放行流的登记表：规则变更为拒绝时按 appId 找到存量流并强制丢弃。
+///
+/// 只保留 socket 流（`updateFlow` 只接受 `NEFilterSocketFlow`）。容量有上限，
+/// 丢最旧记录兜底；`flowClosed` 报告负责及时移除，避免长跑进程无限累积。
+final class TrackedFlowTable: @unchecked Sendable {
+    private struct Entry {
+        let flow: NEFilterSocketFlow
+        let appId: String
+    }
+
+    private let lock = NSLock()
+    private var entries: [UUID: Entry] = [:]
+    private var insertionOrder: [UUID] = []
+    private var orderHead = 0
+    private static let capacity = 8192
+
+    /// 规则键与应用标识可能带 "." 前缀（纯系统进程约定），比较前归一化。
+    private static func canonical(_ appId: String) -> String {
+        appId.hasPrefix(".") ? String(appId.dropFirst()) : appId
+    }
+
+    func track(_ flow: NEFilterSocketFlow, appId: String) {
+        guard !appId.isEmpty else { return }
+        let id = flow.identifier
+
+        lock.lock()
+        defer { lock.unlock() }
+        guard entries[id] == nil else { return }
+
+        if entries.count >= Self.capacity {
+            while orderHead < insertionOrder.count, entries.count >= Self.capacity {
+                entries.removeValue(forKey: insertionOrder[orderHead])
+                orderHead += 1
+            }
+            if orderHead > Self.capacity {
+                insertionOrder.removeFirst(orderHead)
+                orderHead = 0
+            }
+        }
+
+        entries[id] = Entry(flow: flow, appId: appId)
+        insertionOrder.append(id)
+    }
+
+    func untrack(_ id: UUID) {
+        lock.lock()
+        defer { lock.unlock() }
+        entries.removeValue(forKey: id)
+    }
+
+    /// 取出某应用的全部存量流并从表中移除。
+    func removeFlows(forAppId appId: String) -> [NEFilterSocketFlow] {
+        let key = Self.canonical(appId)
+
+        lock.lock()
+        defer { lock.unlock() }
+        let matchedIDs = entries
+            .filter { Self.canonical($0.value.appId) == key }
+            .map(\.key)
+        return matchedIDs.compactMap { entries.removeValue(forKey: $0)?.flow }
+    }
+
+    func removeAll() {
+        lock.lock()
+        defer { lock.unlock() }
+        entries.removeAll()
+        insertionOrder.removeAll()
+        orderHead = 0
+    }
+}
+
 class FilterDataProvider: NEFilterDataProvider, @unchecked Sendable {
     private var ipc = IPCConnection.shared
 
     private let trafficCounter = TrafficCounter()
+    private let trackedFlows = TrackedFlowTable()
     private let trafficQueue = DispatchQueue(label: "com.coffic.netpause.traffic", qos: .utility)
     private var trafficTimer: DispatchSourceTimer?
 
@@ -23,6 +95,12 @@ class FilterDataProvider: NEFilterDataProvider, @unchecked Sendable {
     override func startFilter(completionHandler: @escaping (Error?) -> Void) {
         ipc.log("🚀 startFilter")
         startTrafficReporting()
+
+        // 规则变更推送只在会话期间生效；App 未注册时单例仍在，
+        // 停用过滤器后必须清掉，避免持有已失效的 Provider。
+        IPCConnection.shared.ruleUpdateHandler = { [weak self] appId, allowed in
+            self?.applyRuleChange(appId: appId, allowed: allowed)
+        }
 
         // Filter incoming TCP connections on port 8888
         let filterRules = ["0.0.0.0", "::"].map { address -> NEFilterRule in
@@ -64,6 +142,9 @@ class FilterDataProvider: NEFilterDataProvider, @unchecked Sendable {
         // 只消费统计/关流报告里的字节数；其余报告（新流、数据决策）无需处理。
         guard report.event == .statistics || report.event == .flowClosed,
               let flow = report.flow else { return }
+        if report.event == .flowClosed {
+            trackedFlows.untrack(flow.identifier)
+        }
         trafficCounter.record(TrafficReport(
             flowID: flow.identifier,
             isClosed: report.event == .flowClosed,
@@ -79,9 +160,34 @@ class FilterDataProvider: NEFilterDataProvider, @unchecked Sendable {
      */
     override func stopFilter(with reason: NEProviderStopReason, completionHandler: @escaping () -> Void) {
         ipc.log("🤚 stopFilter with reason -> \(reason)")
+        IPCConnection.shared.ruleUpdateHandler = nil
+        trackedFlows.removeAll()
         stopTrafficReporting()
 
         completionHandler()
+    }
+
+    // MARK: - 规则变更断流
+
+    /// 规则变更为拒绝时，立刻断开该应用已放行的存量连接。
+    ///
+    /// 新流会被 prompt 决策拦住；但已建立的连接（HTTP/2、QUIC 等长连接复用）
+    /// 不会再走决策，必须显式 `updateFlow` 丢弃。
+    private func applyRuleChange(appId: String, allowed: Bool) {
+        guard !allowed else { return }
+        let flows = trackedFlows.removeFlows(forAppId: appId)
+        guard !flows.isEmpty else { return }
+
+        ipc.log("🔌 规则变更：断开 \(appId) 的 \(flows.count) 条存量连接")
+        for flow in flows {
+            update(flow, using: NEFilterDataVerdict.drop(), for: .any)
+        }
+    }
+
+    /// 记录已放行的流，供后续规则变更时断流。
+    private func trackAllowedFlow(_ flow: NEFilterFlow, appId: String) {
+        guard let socketFlow = flow as? NEFilterSocketFlow else { return }
+        trackedFlows.track(socketFlow, appId: appId)
     }
 
     // MARK: - 网速上报
@@ -166,28 +272,35 @@ class FilterDataProvider: NEFilterDataProvider, @unchecked Sendable {
     override func handleNewFlow(_ flow: NEFilterFlow) -> NEFilterNewFlowVerdict {
         let gate = FlowDecisionGate()
         let handle = FlowHandle(flow: flow)
+        let appId = flow.getAppId()
 
         // Ask the app to prompt the user
         let prompted = self.ipc.promptUser(flow: flow) { (allow: Bool) in
             guard gate.claim() else { return }
-            let userVerdict: NEFilterNewFlowVerdict = allow ? Self.allowedVerdict() : .drop()
 
-            // 用户决策完毕，可能是恢复，也可能是拒绝
-            self.resumeFlow(handle.flow, with: userVerdict)
+            if allow {
+                self.trackAllowedFlow(handle.flow, appId: appId)
+                self.resumeFlow(handle.flow, with: Self.allowedVerdict())
+            } else {
+                // 用户决策完毕，拒绝
+                self.resumeFlow(handle.flow, with: NEFilterNewFlowVerdict.drop())
+            }
         }
 
         guard prompted else {
             _ = gate.claim()
             ipc.log("调用promptUser失败，放行")
+            trackAllowedFlow(flow, appId: appId)
             return Self.allowedVerdict()
         }
 
         // 每条 pause 的流都必须恰好恢复一次：App 丢失请求或退出时按放行兜底，
         // 避免连接无限悬挂。
-        Task { [weak self, gate, handle] in
+        Task { [weak self, gate, handle, appId] in
             try? await Task.sleep(for: Self.decisionTimeout)
             guard !Task.isCancelled, gate.claim() else { return }
             os_log("⏱️ 等待 App 决策超时，放行")
+            self?.trackAllowedFlow(handle.flow, appId: appId)
             self?.resumeFlow(handle.flow, with: Self.allowedVerdict())
         }
 

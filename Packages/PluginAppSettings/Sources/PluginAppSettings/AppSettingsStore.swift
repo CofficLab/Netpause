@@ -31,13 +31,35 @@ public final class AppSettingsStore: AppSettingsProviding {
         self.database = AppSettingDatabase(container: container)
     }
 
+    /// 规则键归一化：`.com.apple.X` 与 `com.apple.X` 视为同一应用。
+    ///
+    /// 旧版本扩展只能拿 iOS-only 的 `sourceAppIdentifier`，系统进程与部分
+    /// XPC 流会落到点前缀键；改成审计令牌解析后同一应用不再带点。载入与
+    /// 查询两侧都必须归一，否则用户之前设置的规则会静默失效。
+    private static func canonical(_ appId: String) -> String {
+        appId.hasPrefix(".") ? String(appId.dropFirst()) : appId
+    }
+
+    /// 旧版本可能落库的点前缀键。
+    private static func legacy(_ canonical: String) -> String {
+        "." + canonical
+    }
+
     /// 载入全部规则到内存。插件在 onReady 阶段等待完成后才允许开始决策。
     public func prepare() async throws {
         let snapshots = try await database.fetchAll()
         var next: [String: Bool] = [:]
         next.reserveCapacity(snapshots.count)
-        for snapshot in snapshots {
+        // 两轮载入：规范键（无点前缀）优先，点前缀旧键只在缺行时补位；
+        // 同一应用两种键并存时以规范键为准。
+        for snapshot in snapshots where !snapshot.appId.hasPrefix(".") {
             next[snapshot.appId] = snapshot.allowed
+        }
+        for snapshot in snapshots where snapshot.appId.hasPrefix(".") {
+            let key = Self.canonical(snapshot.appId)
+            if next[key] == nil {
+                next[key] = snapshot.allowed
+            }
         }
         rules = next
         isPrepared = true
@@ -52,7 +74,8 @@ public final class AppSettingsStore: AppSettingsProviding {
     }
 
     public func find(_ appId: String) async throws -> AppSettingSnapshot? {
-        rules[appId].map { AppSettingSnapshot(appId: appId, allowed: $0) }
+        let key = Self.canonical(appId)
+        return rules[key].map { AppSettingSnapshot(appId: key, allowed: $0) }
     }
 
     public func deniedApps() async throws -> [AppSettingSnapshot] {
@@ -69,7 +92,7 @@ public final class AppSettingsStore: AppSettingsProviding {
     }
 
     public func shouldAllow(_ appId: String) async -> Bool {
-        rules[appId] ?? true
+        rules[Self.canonical(appId)] ?? true
     }
 
     public func shouldAllowSync(_ appId: String) -> Bool {
@@ -77,26 +100,31 @@ public final class AppSettingsStore: AppSettingsProviding {
             logger.error("规则缓存尚未载入，决策回落到默认允许")
             return true
         }
-        return rules[appId] ?? true
+        return rules[Self.canonical(appId)] ?? true
     }
 
     // MARK: - 写入（后台持久化 + 缓存同步）
 
     public func setAllow(_ appId: String) async throws {
-        try await database.upsert(id: appId, allowed: true)
-        rules[appId] = true
+        let key = Self.canonical(appId)
+        try await database.upsert(id: key, allowed: true)
+        rules[key] = true
         notify(.didAllow(appId: appId))
     }
 
     public func setDeny(_ appId: String) async throws {
-        try await database.upsert(id: appId, allowed: false)
-        rules[appId] = false
+        let key = Self.canonical(appId)
+        try await database.upsert(id: key, allowed: false)
+        rules[key] = false
         notify(.didDeny(appId: appId))
     }
 
     public func delete(_ appId: String) async throws {
-        try await database.delete(id: appId)
-        rules[appId] = nil
+        let key = Self.canonical(appId)
+        // 旧点前缀行一并删除，否则重启载入时规则会「复活」。
+        try await database.delete(id: key)
+        try await database.delete(id: Self.legacy(key))
+        rules[key] = nil
         // 规则被删除后等价于「允许」，观察者必须同步刷新。
         notify(.didAllow(appId: appId))
     }

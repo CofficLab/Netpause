@@ -80,6 +80,44 @@ final class AppSettingsStoreTests: XCTestCase {
         XCTAssertTrue(reader.shouldAllowSync("unknown.app"))
     }
 
+    /// 旧版本落库的点前缀规则在载入时归一：新归属下同一应用不再带点，
+    /// 决策、查询、写入都必须命中同一规则；删除要连旧行一起清掉。
+    func testCanonicalRuleKeysUnifyDotPrefixedIds() async throws {
+        let container = try PersistenceContainers.inMemoryAppSettings()
+        let database = AppSettingDatabase(container: container)
+        try await database.upsert(id: ".com.apple.legacy", allowed: false)
+
+        let store = AppSettingsStore(container: container)
+        try await store.prepare()
+        XCTAssertFalse(store.shouldAllowSync("com.apple.legacy"))
+        XCTAssertFalse(store.shouldAllowSync(".com.apple.legacy"))
+        let snapshot = try await store.find(".com.apple.legacy")
+        XCTAssertEqual(snapshot, AppSettingSnapshot(appId: "com.apple.legacy", allowed: false))
+
+        // 写入统一落规范键；旧点前缀行保持原样，由载入优先级保证规范键生效。
+        try await store.setDeny(".com.apple.WebKit.Networking")
+        let rows = try await database.fetchAll()
+        XCTAssertEqual(Set(rows.map(\.appId)), [".com.apple.legacy", "com.apple.WebKit.Networking"])
+
+        // 只删规范键会让旧点前缀行在下次载入时「复活」。
+        try await store.delete(".com.apple.legacy")
+        let remaining = try await database.fetchAll()
+        XCTAssertEqual(remaining.map(\.appId), ["com.apple.WebKit.Networking"])
+    }
+
+    /// 同一应用两种键并存时以规范键（无点）为准。
+    func testCanonicalRuleWinsOverLegacyDotRow() async throws {
+        let container = try PersistenceContainers.inMemoryAppSettings()
+        let database = AppSettingDatabase(container: container)
+        try await database.upsert(id: ".com.apple.Safari", allowed: true)
+        try await database.upsert(id: "com.apple.Safari", allowed: false)
+
+        let store = AppSettingsStore(container: container)
+        try await store.prepare()
+        XCTAssertFalse(store.shouldAllowSync("com.apple.Safari"))
+        XCTAssertFalse(store.shouldAllowSync(".com.apple.Safari"))
+    }
+
     func testChangeStreamEmitsAllowDeny() async throws {
         let (store, _) = try await makeStore()
         let task = Task {
