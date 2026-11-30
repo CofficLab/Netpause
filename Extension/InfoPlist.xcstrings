@@ -69,6 +69,60 @@
             "state" : "translated",
             "value" : "Netpause 네트워크 확장"
           }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estensione di rete Netpause"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сетевое расширение Netpause"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ملحق شبكة Netpause"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Netpause Ağ Uzantısı"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Netpauze-netwerkextensie"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rozszerzenie sieci Netpause"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiện ích mở rộng mạng Netpause"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ส่วนขยายเครือข่าย Netpause"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ekstensi Jaringan Netpause"
+          }
         }
       }
     },
@@ -165,6 +219,60 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "이 확장은 Netpause 앱과 함께 작동하여 앱의 네트워크 접근을 제어합니다."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questa estensione funziona con l'app Netpause per controllare l'accesso alla rete dell'app."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Это расширение работает с приложением Netpause для управления доступом приложений к сети."
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يعمل هذا الامتداد مع تطبيق Netpause للتحكم في الوصول إلى شبكة التطبيق."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu uzantı, uygulama ağı erişimini kontrol etmek için Netpause uygulamasıyla birlikte çalışır."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deze extensie werkt met de Netpause-app om de toegang tot het app-netwerk te beheren."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To rozszerzenie współpracuje z aplikacją Netpause w celu kontrolowania dostępu aplikacji do sieci."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiện ích mở rộng này hoạt động với ứng dụng Netpause để kiểm soát quyền truy cập mạng ứng dụng."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ส่วนขยายนี้ทำงานร่วมกับแอป Netpause เพื่อควบคุมการเข้าถึงเครือข่ายแอป"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ekstensi ini berfungsi dengan aplikasi Netpause untuk mengontrol akses jaringan aplikasi."
           }
         }
       }
