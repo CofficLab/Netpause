@@ -30,6 +30,11 @@ final class NetpauseWelcomeRouter: ObservableObject {
     private var cancellables: Set<AnyCancellable> = []
     private var didCheckVersion = false
 
+    /// 版本判定接缝（单测注入；默认读取真实版本服务）。
+    var shouldShowWelcome: () -> Bool = { VersionService().shouldShowWelcomeWindow() }
+    /// 开窗接缝（单测注入；默认走共享开窗器）。
+    var openWindowHandler: (String) -> Void = { HostWindowOpener.shared.openWindow(id: $0) }
+
     init() {
         cancellables.insert(
             NotificationCenter.default
@@ -47,14 +52,14 @@ final class NetpauseWelcomeRouter: ObservableObject {
     func checkVersionOnce() {
         guard !didCheckVersion else { return }
         didCheckVersion = true
-        guard VersionService().shouldShowWelcomeWindow() else { return }
+        guard shouldShowWelcome() else { return }
         openWelcome()
     }
 
     /// 打开欢迎窗口（共享开窗器排队补发，无需视图层 openWindow）。
     func openWelcome() {
         logger.info("打开欢迎引导窗口")
-        HostWindowOpener.shared.openWindow(id: ShellWindowID.welcome)
+        openWindowHandler(ShellWindowID.welcome)
     }
 }
 
@@ -94,27 +99,34 @@ final class VersionService {
     /// 用于存储上次显示欢迎窗口的版本号的键。
     private let lastShownVersionKey = "lastShownWelcomeVersion"
 
+    /// 偏好存储（默认 standard，单测注入独立 suite 避免污染用户偏好）。
+    private let defaults: UserDefaults
+
+    init(defaults: UserDefaults = .standard) {
+        self.defaults = defaults
+    }
+
     /// 判断是否应该显示欢迎窗口：
     /// - 首次安装：显示
     /// - patch 版本更新（x.y.z -> x.y.z+1）：不显示
     /// - minor 版本更新（x.y.z -> x.y+1.0）：显示
     /// - major 版本更新（x.y.z -> x+1.0.0）：显示
     func shouldShowWelcomeWindow() -> Bool {
-        let lastShownVersion = UserDefaults.standard.string(forKey: lastShownVersionKey)
+        let lastShownVersion = defaults.string(forKey: lastShownVersionKey)
         let currentVersion = getCurrentAppVersion()
 
         os_log("\(Self.emoji)🆚 last: \(lastShownVersion ?? "nil"), current: \(currentVersion)")
 
         guard let lastVersion = lastShownVersion, !lastVersion.isEmpty else {
             os_log("\(Self.emoji) 首次安装，显示欢迎窗口，并记录当前版本：\(currentVersion)")
-            UserDefaults.standard.set(currentVersion, forKey: lastShownVersionKey)
+            defaults.set(currentVersion, forKey: lastShownVersionKey)
             return true
         }
 
         let shouldShow = isSignificantVersionUpdate(from: lastVersion, to: currentVersion)
         if shouldShow {
             os_log("\(Self.emoji) 重要版本更新，显示欢迎窗口，并记录当前版本：\(currentVersion)")
-            UserDefaults.standard.set(currentVersion, forKey: lastShownVersionKey)
+            defaults.set(currentVersion, forKey: lastShownVersionKey)
         }
         return shouldShow
     }

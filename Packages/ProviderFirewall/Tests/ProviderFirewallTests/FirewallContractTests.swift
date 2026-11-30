@@ -33,9 +33,34 @@ final class FirewallContractTests: XCTestCase {
         XCTAssertTrue(FirewallState.stopped.canStart)
         XCTAssertTrue(FirewallState.unknown.canStart)
         XCTAssertTrue(FirewallState.disabled.canStart)
+        XCTAssertTrue(FirewallState.installing.canStart, "安装流程进行中允许再次触发启动")
         XCTAssertFalse(FirewallState.extensionNotActivated.canStart)
         XCTAssertFalse(FirewallState.systemExtensionApprovalNeeded.canStart)
         XCTAssertFalse(FirewallState.systemExtensionNeedsUpdate.canStart)
+    }
+
+    /// canStop 只属于 running：其余全部状态（含 failed）都不能停止。
+    func testCanStopIsExclusiveToRunningState() {
+        let nonRunning: [FirewallState] = [
+            .unknown, .stopped, .installing, .waitingForApproval,
+            .systemExtensionApprovalNeeded, .filterApprovalNeeded,
+            .disabled, .extensionNotActivated,
+            .systemExtensionNotInstalled, .systemExtensionNeedsUpdate,
+            .filterNotInstalled, .notInApplicationsFolder, .permissionDenied,
+            .failed(FirewallFailure(domain: "test", code: 1, message: "boom")),
+        ]
+        for state in nonRunning {
+            XCTAssertFalse(state.canStop, "\(state) 不应允许停止")
+        }
+        XCTAssertTrue(FirewallState.running.canStop)
+    }
+
+    /// AppNetworkSpeed 总速率为上下行之和，id 取 appId。
+    func testNetworkSpeedTotalBytesPerSecond() {
+        let speed = AppNetworkSpeed(appId: "com.a", downloadBytesPerSecond: 120, uploadBytesPerSecond: 30)
+
+        XCTAssertEqual(speed.totalBytesPerSecond, 150)
+        XCTAssertEqual(speed.id, "com.a")
     }
 
     func testFailureKeepsFullErrorInformation() {

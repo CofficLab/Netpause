@@ -110,6 +110,39 @@ final class AppSettingsStoreTests: XCTestCase {
         XCTAssertEqual(secondChange, .didDeny(appId: "a"))
     }
 
+    /// 未 prepared 时同步决策回落到默认允许：即使缓存里已有规则也不生效。
+    ///
+    /// setDeny 会同步更新缓存，但 `isPrepared` 守卫保证扩展在规则载入
+    /// 完成前不会基于半途状态做拒绝决策。
+    func testShouldAllowSyncFallsBackToAllowBeforePrepare() async throws {
+        let container = try PersistenceContainers.inMemoryAppSettings()
+        let store = AppSettingsStore(container: container)
+        try await store.setDeny("blocked.app")
+
+        let asyncAllowed = await store.shouldAllow("blocked.app")
+        XCTAssertFalse(asyncAllowed, "异步决策读缓存：规则已生效")
+        XCTAssertTrue(store.shouldAllowSync("blocked.app"), "同步决策未 prepared 前回落默认允许")
+
+        try await store.prepare()
+        XCTAssertFalse(store.shouldAllowSync("blocked.app"), "prepared 后同步决策命中规则")
+    }
+
+    /// 订阅取消后清理续流：旧订阅不再收到变更，新订阅不受影响。
+    func testCancelledObserverStopsReceivingChanges() async throws {
+        let (store, _) = try await makeStore()
+        let task = Task { await self.firstChange(in: store.observeChanges()) }
+        try? await Task.sleep(for: .milliseconds(100))
+        task.cancel()
+        try? await Task.sleep(for: .milliseconds(100))
+
+        // 旧订阅已终止：新变更不应挂起或泄漏；新订阅者正常收到。
+        let replacement = Task { await self.firstChange(in: store.observeChanges()) }
+        try? await Task.sleep(for: .milliseconds(100))
+        try await store.setDeny("late.app")
+        let change = await replacement.value
+        XCTAssertEqual(change, .didDeny(appId: "late.app"))
+    }
+
     /// 等待变更流的首个事件（超时返回 nil，避免用例挂死）。
     private func firstChange(
         in stream: AsyncStream<AppSettingsChange>,

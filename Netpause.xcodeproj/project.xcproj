@@ -78,6 +78,12 @@
       "path": "Packages/ProviderStoreKit",
     }, {
       "kind": "remote",
+      "repository": "https://github.com/lumi-softworks/LumiPluginStore.git",
+      "version": {
+        "up-to-next-major-version": "1.0.1",
+      },
+    }, {
+      "kind": "remote",
       "repository": "https://github.com/lumi-softworks/LumiProviders.git",
       "version": {
         "up-to-next-major-version": "1.26.0",
@@ -218,6 +224,10 @@
         }, {
           "package": "LumiKernel",
           "product-name": "KernelCore",
+          "build-phase": { "build-phase": "frameworks" },
+        }, {
+          "package": "LumiPluginStore",
+          "product-name": "LumiPluginStore",
           "build-phase": { "build-phase": "frameworks" },
         }, {
           "package": "LumiPluginAbout",
@@ -435,6 +445,10 @@
         }, {
           "package": "LumiKernel",
           "product-name": "KernelCore",
+          "build-phase": { "build-phase": "frameworks" },
+        }, {
+          "package": "LumiPluginStore",
+          "product-name": "LumiPluginStore",
           "build-phase": { "build-phase": "frameworks" },
         }, {
           "package": "LumiPluginAbout",
