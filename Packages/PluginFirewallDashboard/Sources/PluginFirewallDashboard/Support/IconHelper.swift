@@ -38,7 +38,9 @@ public struct IconHelper {
                     .padding(6)
             }
         }
-        .frame(width: 34, height: 34)
+        // 尺寸交给外层 `.frame` 决定：这里固定尺寸会让调用方给的槽位失效，
+        // 生成图标会比其他应用图标大一圈。
+        .aspectRatio(1, contentMode: .fit)
         .clipped()
     }
 }

@@ -16,15 +16,15 @@ struct UpgradeGuideView: View {
             iconColor: .orange
         ) {
             VStack(spacing: AppUI.Spacing.md) {
-                AppStatusBanner(kind: .warning, title: "Free Plan Limit Reached")
-                AppStatusBanner(kind: .info, title: "Pro lets you block unlimited apps")
+                AppStatusBanner(kind: .warning, title: String(localized: "Free Plan Limit Reached"))
+                AppStatusBanner(kind: .info, title: String(localized: "Pro lets you block unlimited apps"))
 
                 HStack(spacing: AppUI.Spacing.sm) {
-                    AppButton("Not Now", style: .secondary, fillsWidth: true) {
+                    AppButton(String(localized: "Not Now"), style: .secondary, fillsWidth: true) {
                         ui.hideUpgradeGuide()
                     }
 
-                    AppButton("Upgrade Now", systemImage: "crown.fill", style: .primary, fillsWidth: true) {
+                    AppButton(String(localized: "Upgrade Now"), systemImage: "crown.fill", style: .primary, fillsWidth: true) {
                         openStoreWindow()
                     }
                 }

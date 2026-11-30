@@ -19,6 +19,16 @@
       "fr",
       "pt-BR",
       "ko",
+      "ar",
+      "en",
+      "id",
+      "it",
+      "nl",
+      "pl",
+      "ru",
+      "th",
+      "tr",
+      "vi",
     ],
   },
   "packages": [
@@ -76,6 +86,12 @@
     }, {
       "kind": "local",
       "path": "Packages/ProviderStoreKit",
+    }, {
+      "kind": "remote",
+      "repository": "https://github.com/lumi-softworks/LumiPluginStore.git",
+      "version": {
+        "up-to-next-major-version": "1.0.1",
+      },
     }, {
       "kind": "remote",
       "repository": "https://github.com/lumi-softworks/LumiProviders.git",
@@ -220,6 +236,10 @@
           "product-name": "KernelCore",
           "build-phase": { "build-phase": "frameworks" },
         }, {
+          "package": "LumiPluginStore",
+          "product-name": "LumiPluginStore",
+          "build-phase": { "build-phase": "frameworks" },
+        }, {
           "package": "LumiPluginAbout",
           "product-name": "PluginAbout",
           "build-phase": { "build-phase": "frameworks" },
@@ -336,7 +356,7 @@
         "CODE_SIGN_IDENTITY[sdk=macosx*]": "Apple Development",
         "CODE_SIGN_STYLE": "Automatic",
         "COMBINE_HIDPI_IMAGES": "YES",
-        "CURRENT_PROJECT_VERSION": "120",
+        "CURRENT_PROJECT_VERSION": "128",
         "DEAD_CODE_STRIPPING": "YES",
         "ENABLE_APP_SANDBOX": "YES",
         "ENABLE_FILE_ACCESS_DOWNLOADS_FOLDER": "readwrite",
@@ -372,7 +392,7 @@
         "CODE_SIGN_ENTITLEMENTS": "Extension/Signing.entitlements",
         "CODE_SIGN_IDENTITY": "Mac Developer",
         "CODE_SIGN_STYLE": "Automatic",
-        "CURRENT_PROJECT_VERSION": "120",
+        "CURRENT_PROJECT_VERSION": "128",
         "DEAD_CODE_STRIPPING": "YES",
         "ENABLE_HARDENED_RUNTIME": "YES",
         "INFOPLIST_FILE": "Extension/Info.plist",
@@ -435,6 +455,10 @@
         }, {
           "package": "LumiKernel",
           "product-name": "KernelCore",
+          "build-phase": { "build-phase": "frameworks" },
+        }, {
+          "package": "LumiPluginStore",
+          "product-name": "LumiPluginStore",
           "build-phase": { "build-phase": "frameworks" },
         }, {
           "package": "LumiPluginAbout",

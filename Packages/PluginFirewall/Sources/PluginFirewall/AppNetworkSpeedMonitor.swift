@@ -28,6 +28,13 @@ final class AppNetworkSpeedMonitor: NetworkSpeedProviding {
     private var history: [String: [(download: Double, upload: Double)]] = [:]
     private var lastIngestAt: Date?
 
+    /// 辅助进程归到所属应用，与事件/决策的 appId 保持一致（同一行展示）。
+    private let identity: AppOwnerResolver
+
+    init(identity: AppOwnerResolver = .shared) {
+        self.identity = identity
+    }
+
     /// 上报间隔上限：超过说明扩展/过滤器发生过启停或 App 被挂起，
     /// 旧窗口不再代表当前速率，直接丢弃。
     private let resetGap: TimeInterval = 5
@@ -45,11 +52,12 @@ final class AppNetworkSpeedMonitor: NetworkSpeedProviding {
 
         var rates: [String: (download: Double, upload: Double)] = [:]
         for sample in samples where !sample.appId.isEmpty {
+            let appId = identity.canonical(sample.appId)
             let seconds = max(sample.elapsed, 0.1)
             let download = max(sample.bytesIn, 0) / seconds
             let upload = max(sample.bytesOut, 0) / seconds
-            let existing = rates[sample.appId] ?? (0, 0)
-            rates[sample.appId] = (existing.download + download, existing.upload + upload)
+            let existing = rates[appId] ?? (0, 0)
+            rates[appId] = (existing.download + download, existing.upload + upload)
         }
 
         let tracked = Set(history.keys).union(rates.keys)

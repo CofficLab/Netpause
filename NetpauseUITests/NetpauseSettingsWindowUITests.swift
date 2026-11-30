@@ -74,15 +74,50 @@ final class NetpauseSettingsWindowUITests: NetpauseUITestBase {
         let app = launchApp()
         openSettingsWindow(in: app)
 
-        // 切到「通用」：详情区应出现「数据目录」（通用入口的独有内容）。
+        // 切到「通用」：详情区应出现「数据文件夹」（通用入口的独有内容）。
         let generalEntry = sidebarEntry("通用", in: app)
         XCTAssertTrue(generalEntry.waitForExistence(timeout: 5))
         generalEntry.click()
 
-        let dataFolder = detailText("数据目录", in: app)
+        let dataFolder = detailText("数据文件夹", in: app)
         XCTAssertTrue(
             dataFolder.waitForExistence(timeout: 10),
             "点击「通用」后右侧详情未切换到通用页"
+        )
+    }
+
+    /// 切到「外观」：详情区出现主题选择内容（主题包插件注入的详情页）。
+    func testAppearanceEntrySwitchesToThemeDetailPane() {
+        let app = launchApp()
+        openSettingsWindow(in: app)
+
+        let appearanceEntry = sidebarEntry("外观", in: app)
+        XCTAssertTrue(appearanceEntry.waitForExistence(timeout: 5), "设置窗口缺少入口「外观」")
+        appearanceEntry.click()
+
+        // 头部统计恒显「N 个主题」——不依赖是否已选中主题
+        // （详情面板可能显示预览或空态；主题行内容由 AppKit 列表承载，AX 树里
+        // 不以 staticText 暴露，只断言页面级锚点）。
+        let themeCount = detailText("个主题", in: app)
+        XCTAssertTrue(
+            themeCount.waitForExistence(timeout: 10),
+            "点击「外观」后右侧详情未切换到主题选择页"
+        )
+    }
+
+    /// 切到「数据库」：详情区出现防火墙事件日志（数据库调试页独有内容）。
+    func testDatabaseEntrySwitchesToEventLogPane() {
+        let app = launchApp()
+        openSettingsWindow(in: app)
+
+        let databaseEntry = sidebarEntry("数据库", in: app)
+        XCTAssertTrue(databaseEntry.waitForExistence(timeout: 5), "设置窗口缺少入口「数据库」")
+        databaseEntry.click()
+
+        let eventLog = detailText("防火墙事件日志", in: app)
+        XCTAssertTrue(
+            eventLog.waitForExistence(timeout: 10),
+            "点击「数据库」后右侧详情未切换到事件日志页"
         )
     }
 

@@ -88,12 +88,13 @@ final class MockSystemAdapter: FirewallSystemAdapting {
     }
 }
 
-/// Mock IPC 适配器：记录 register/unregister。
+/// Mock IPC 适配器：记录 register/unregister 与规则变更推送。
 @MainActor
 final class MockIPCAdapter: FirewallIPCServing {
     var registerResult = true
     private(set) var registerCount = 0
     private(set) var unregisterCount = 0
+    private(set) var pushedRuleChanges: [(appId: String, allowed: Bool)] = []
     var exportedAppCommunication: (any AppCommunication)?
     var connectionLossHandler: (@MainActor () -> Void)?
 
@@ -106,16 +107,21 @@ final class MockIPCAdapter: FirewallIPCServing {
         unregisterCount += 1
     }
 
+    func pushRuleChange(appId: String, allowed: Bool) {
+        pushedRuleChanges.append((appId, allowed))
+    }
+
     /// 模拟注册成功后的连接意外断开（扩展进程退出/连接失效）。
     func simulateConnectionLoss() {
         connectionLossHandler?()
     }
 }
 
-/// Mock 设置：脚本化决策。
+/// Mock 设置：脚本化决策，可主动广播规则变更。
 @MainActor
 final class MockSettings: AppSettingsProviding {
     var allowRules: [String: Bool] = [:]
+    private var changeContinuations: [UUID: AsyncStream<AppSettingsChange>.Continuation] = [:]
 
     func fetchAll() async throws -> [AppSettingSnapshot] { [] }
     func find(_ appId: String) async throws -> AppSettingSnapshot? { nil }
@@ -129,7 +135,25 @@ final class MockSettings: AppSettingsProviding {
     func setAllow(_ appId: String) async throws {}
     func setDeny(_ appId: String) async throws {}
     func delete(_ appId: String) async throws {}
-    func observeChanges() -> AsyncStream<AppSettingsChange> { AsyncStream { _ in } }
+
+    /// 系统进程判定脚本；默认全部可管理。
+    var manageability: (String) -> Bool = { _ in true }
+    func isManageable(_ appId: String) -> Bool { manageability(appId) }
+
+    func observeChanges() -> AsyncStream<AppSettingsChange> {
+        let id = UUID()
+        return AsyncStream { continuation in
+            changeContinuations[id] = continuation
+            continuation.onTermination = { [weak self] _ in
+                Task { @MainActor in self?.changeContinuations[id] = nil }
+            }
+        }
+    }
+
+    /// 模拟规则变更广播（观察者订阅后才会收到）。
+    func emit(_ change: AppSettingsChange) {
+        changeContinuations.values.forEach { $0.yield(change) }
+    }
 }
 
 /// Mock 事件存储：记录创建的快照。
@@ -171,13 +195,16 @@ final class FirewallControllerTests: XCTestCase {
         system: MockSystemAdapter? = nil,
         ipc: MockIPCAdapter? = nil,
         settings: MockSettings? = nil,
-        events: MockEvents? = nil
+        events: MockEvents? = nil,
+        identity: AppOwnerResolver = .shared
     ) -> (FirewallController, MockSystemAdapter, MockIPCAdapter, MockSettings, MockEvents) {
         let system = system ?? MockSystemAdapter()
         let ipc = ipc ?? MockIPCAdapter()
         let settings = settings ?? MockSettings()
         let events = events ?? MockEvents()
-        let controller = FirewallController(system: system, ipc: ipc, settings: settings, events: events)
+        let controller = FirewallController(
+            system: system, ipc: ipc, settings: settings, events: events, identity: identity
+        )
         return (controller, system, ipc, settings, events)
     }
 
@@ -393,6 +420,50 @@ final class FirewallControllerTests: XCTestCase {
         XCTFail("等待状态 \(String(describing: expected)) 超时，实际为 \(String(describing: controller.snapshot.state))")
     }
 
+    /// 规则变更广播必须推送到 Extension（用于断开允许/拒绝两侧的存量连接）。
+    func testRuleChangePushesToIPC() async throws {
+        let (controller, _, ipc, settings, _) = makeController()
+        controller.startObserving()
+        // 观察任务异步订阅变更流，等它上线后再发事件，避免订阅前的事件丢失。
+        try await Task.sleep(for: .milliseconds(50))
+
+        settings.emit(.didDeny(appId: "com.apple.Safari"))
+        settings.emit(.didAllow(appId: "com.example.app"))
+
+        try await waitUntilPushed(ipc, count: 2)
+        XCTAssertEqual(ipc.pushedRuleChanges.map(\.appId), ["com.apple.Safari", "com.example.app"])
+        XCTAssertEqual(ipc.pushedRuleChanges.map(\.allowed), [false, true])
+        controller.shutdown()
+    }
+
+    /// shutdown 取消观察任务后，规则变更不再推送。
+    func testShutdownStopsRuleChangePush() async throws {
+        let (controller, _, ipc, settings, _) = makeController()
+        controller.startObserving()
+        try await Task.sleep(for: .milliseconds(50))
+        settings.emit(.didDeny(appId: "com.before"))
+        try await waitUntilPushed(ipc, count: 1)
+
+        controller.shutdown()
+        settings.emit(.didDeny(appId: "com.after"))
+        try await Task.sleep(for: .milliseconds(100))
+        XCTAssertEqual(ipc.pushedRuleChanges.map(\.appId), ["com.before"])
+    }
+
+    /// 等待规则变更推送到 Mock IPC（观察任务异步消费变更流）。
+    private func waitUntilPushed(
+        _ ipc: MockIPCAdapter,
+        count: Int,
+        timeout: TimeInterval = 3
+    ) async throws {
+        let deadline = Date().addingTimeInterval(timeout)
+        while Date() < deadline {
+            if ipc.pushedRuleChanges.count >= count { return }
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        XCTFail("等待规则推送 \(count) 次超时，实际 \(ipc.pushedRuleChanges.count) 次")
+    }
+
     // MARK: - 观察流
 
     func testObserveYieldsCurrentAndUpdates() async {
@@ -463,6 +534,50 @@ final class FirewallControllerTests: XCTestCase {
         XCTAssertEqual(events.created.count, 1)
         XCTAssertEqual(events.created.first?.status, .rejected)
         XCTAssertEqual(events.created.first?.direction, .inbound)
+    }
+
+    func testPromptFoldsHelperProcessIntoOwningAppRule() async throws {
+        let identity = AppOwnerResolver(owners: ["com.apple.Safari"], observesWorkspace: false)
+        let settings = MockSettings()
+        settings.allowRules["com.apple.Safari"] = false
+        let (controller, _, _, _, events) = makeController(settings: settings, identity: identity)
+
+        var decision: Bool?
+        controller.handlePrompt(
+            id: "com.apple.Safari.PasswordBreachAgent",
+            hostname: "ocsp.apple.com",
+            port: "443",
+            direction: .outbound,
+            responseHandler: { decision = $0 }
+        )
+
+        // 辅助进程按所属应用的规则拒绝，事件也只记在 Safari 名下。
+        XCTAssertEqual(decision, false)
+        try? await Task.sleep(for: .milliseconds(50))
+        XCTAssertEqual(events.created.count, 1)
+        XCTAssertEqual(events.created.first?.appId, "com.apple.Safari")
+        XCTAssertEqual(events.created.first?.sourceAppIdentifier, "com.apple.Safari")
+    }
+
+    func testPromptAlwaysAllowsUnmanageableSystemProcess() async throws {
+        let settings = MockSettings()
+        // 旧版本可能留下系统守护进程的禁止规则：决策必须无视它强制放行。
+        settings.allowRules["com.apple.apsd"] = false
+        settings.manageability = { $0 != "com.apple.apsd" }
+        let (controller, _, _, _, events) = makeController(settings: settings)
+
+        var decision: Bool?
+        controller.handlePrompt(
+            id: "com.apple.apsd",
+            hostname: "gateway.push.apple.com",
+            port: "5223",
+            direction: .outbound,
+            responseHandler: { decision = $0 }
+        )
+
+        XCTAssertEqual(decision, true)
+        try? await Task.sleep(for: .milliseconds(50))
+        XCTAssertEqual(events.created.first?.status, .allowed)
     }
 
     func testPromptBridgeForwardsToController() async throws {

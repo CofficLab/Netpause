@@ -38,7 +38,10 @@ class NetpauseUITestBase: XCTestCase {
     @discardableResult
     func openDashboard(in app: XCUIApplication) throws -> XCUIElement {
         _ = openMenuBarPanel(in: app)
-        if element(in: app, identifier: "netpause.firewall.guide").waitForExistence(timeout: 3) {
+        // 系统扩展未就绪时弹窗只展示引导视图（渲染可能略晚于弹窗出现，
+        // 给足 8 秒），此时跳过依赖列表的用例而不是把新用户状态判为失败。
+        let guide = element(in: app, identifier: "netpause.firewall.guide")
+        if guide.waitForExistence(timeout: 8) {
             throw XCTSkip("系统扩展未就绪，仪表盘列表不可用")
         }
         let dashboard = element(in: app, identifier: "netpause.apps.list")

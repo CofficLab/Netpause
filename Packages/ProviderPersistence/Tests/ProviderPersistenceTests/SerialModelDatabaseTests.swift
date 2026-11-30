@@ -55,6 +55,26 @@ struct SerialModelDatabaseTests {
         #expect(state.withLock { $0.maxActive } == 1)
     }
 
+    @Test("perform(after:) 延时在数据库队列执行")
+    func performAfterDelayRunsOnDatabaseQueue() async throws {
+        let database = try makeDatabase()
+        let observed = Mutex<(isMain: Bool, isOnQueue: Bool)?>(nil)
+
+        database.perform(after: 0.05) { _ in
+            observed.withLock {
+                $0 = (Thread.isMainThread, database.isOnDatabaseQueue)
+            }
+        }
+
+        // 轮询等待延时任务完成（延迟上限 1 秒）。
+        for _ in 0..<50 where observed.withLock({ $0 }) == nil {
+            try await Task.sleep(for: .milliseconds(20))
+        }
+        let result = try #require(observed.withLock { $0 }, "延时任务应在超时前执行")
+        #expect(result.isMain == false)
+        #expect(result.isOnQueue)
+    }
+
     @Test("闭包抛错原样透传")
     func propagatesErrors() async throws {
         struct Failure: Error {}

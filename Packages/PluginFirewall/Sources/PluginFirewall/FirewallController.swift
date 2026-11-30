@@ -24,10 +24,12 @@ final class FirewallController: FirewallProviding, SystemExtensionRequestHandlin
     private let ipc: any FirewallIPCServing
     private let settings: any AppSettingsProviding
     private let events: any FirewallEventsProviding
+    private let identity: AppOwnerResolver
     private let logger = Logger(subsystem: "com.yueyi.Netpause.PluginFirewall", category: "firewall")
 
     private var filterObserverToken: Any?
     private var appActivationObserverToken: Any?
+    private var ruleObservationTask: Task<Void, Never>?
     private var snapshotContinuations: [UUID: AsyncStream<FirewallSnapshot>.Continuation] = [:]
     private var awaitingApproval = false
     private var ipcRecoveryTask: Task<Void, Never>?
@@ -55,12 +57,14 @@ final class FirewallController: FirewallProviding, SystemExtensionRequestHandlin
         ipc: any FirewallIPCServing,
         settings: any AppSettingsProviding,
         events: any FirewallEventsProviding,
-        initialState: FirewallState = .unknown
+        initialState: FirewallState = .unknown,
+        identity: AppOwnerResolver = .shared
     ) {
         self.system = system
         self.ipc = ipc
         self.settings = settings
         self.events = events
+        self.identity = identity
         self.state = initialState
         self.snapshot = FirewallSnapshot(state: initialState)
 
@@ -365,6 +369,7 @@ final class FirewallController: FirewallProviding, SystemExtensionRequestHandlin
     func startObserving() {
         guard filterObserverToken == nil else { return }
         startFilterHealthMonitoring()
+        startRuleChangeObservation()
         filterObserverToken = system.addFilterConfigurationObserver { [weak self] in
             // 配置变了必须重新加载偏好再判断：`NEFilterManager` 的属性是
             // 进程内副本，直接读会拿到上一次的旧值。
@@ -379,6 +384,26 @@ final class FirewallController: FirewallProviding, SystemExtensionRequestHandlin
         ) { [weak self] _ in
             Task { @MainActor in
                 await self?.refresh()
+            }
+        }
+    }
+
+    /// 订阅规则变更并推送给 Extension，用于立刻断开规则刚被拒绝的应用的存量连接。
+    ///
+    /// 允许（含删除规则）也推送：扩展侧会把流从断流登记表外的状态恢复一致，
+    /// 保持两侧规则视图同步。
+    private func startRuleChangeObservation() {
+        guard ruleObservationTask == nil else { return }
+        ruleObservationTask = Task { [weak self] in
+            guard let self else { return }
+            for await change in self.settings.observeChanges() {
+                if Task.isCancelled { return }
+                switch change {
+                case let .didAllow(appId):
+                    self.ipc.pushRuleChange(appId: appId, allowed: true)
+                case let .didDeny(appId):
+                    self.ipc.pushRuleChange(appId: appId, allowed: false)
+                }
             }
         }
     }
@@ -482,6 +507,8 @@ final class FirewallController: FirewallProviding, SystemExtensionRequestHandlin
         ipcRecoveryTask = nil
         healthTask?.cancel()
         healthTask = nil
+        ruleObservationTask?.cancel()
+        ruleObservationTask = nil
         ipc.connectionLossHandler = nil
         if let token = filterObserverToken {
             system.removeFilterConfigurationObserver(token)
@@ -627,7 +654,12 @@ final class FirewallController: FirewallProviding, SystemExtensionRequestHandlin
         direction: NETrafficDirection,
         responseHandler: @escaping (Bool) -> Void
     ) {
-        let shouldAllow = settings.shouldAllowSync(id)
+        // 辅助进程归到所属应用：规则、事件与界面都只认「用户看到的应用」。
+        let appId = identity.canonical(id)
+        // 系统核心进程（守护进程、系统后台代理）强制放行：禁止它们会让
+        // 系统网络、推送、iCloud 等功能异常，界面也不展示这些进程。
+        let shouldAllow = settings.isManageable(appId) ? settings.shouldAllowSync(appId) : true
+        logger.debug("决策 \(appId, privacy: .public) shouldAllow=\(shouldAllow, privacy: .public)")
 
         // NETrafficDirection.any（raw 0）在契约中无对应 case，按入站处理；
         // 实际 FilterDataProvider 只产生 inbound/outbound。
@@ -635,14 +667,14 @@ final class FirewallController: FirewallProviding, SystemExtensionRequestHandlin
             direction == .outbound ? .outbound : .inbound
 
         let event = FirewallEventSnapshot(
-            id: id,
+            id: appId,
             time: .now,
             address: hostname,
             port: port,
-            sourceAppIdentifier: id,
+            sourceAppIdentifier: appId,
             status: shouldAllow ? .allowed : .rejected,
             direction: trafficDirection,
-            appId: id
+            appId: appId
         )
 
         responseHandler(shouldAllow)

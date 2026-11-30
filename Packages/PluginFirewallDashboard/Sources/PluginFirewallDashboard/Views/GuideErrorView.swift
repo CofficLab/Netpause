@@ -17,7 +17,7 @@ struct ErrorView: View {
             VStack(spacing: AppUI.Spacing.md) {
                 AppStatusBanner(
                     kind: .error,
-                    title: "An error occurred while starting the firewall",
+                    title: String(localized: "An error occurred while starting the firewall"),
                     message: error.localizedDescription
                 )
 

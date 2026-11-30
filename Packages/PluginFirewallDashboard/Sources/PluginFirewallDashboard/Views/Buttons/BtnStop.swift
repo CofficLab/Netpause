@@ -22,7 +22,7 @@ public struct BtnStop: View {
                 action()
             }
         } else {
-            AppButton("Stop", systemImage: icon, style: .primary, fillsWidth: true, action: {
+            AppButton(String(localized: "Stop"), systemImage: icon, style: .primary, fillsWidth: true, action: {
                 action()
             })
             .disabled(firewall?.snapshot.state.isNotRunning() == true)

@@ -22,7 +22,8 @@ extension SmartApp {
                 .padding(6)
                 .foregroundColor(.white)
         }
-        .frame(width: 30, height: 30)
+        // 尺寸交给外层 `.frame`，避免默认图标固定 30pt 撑破调用方槽位。
+        .aspectRatio(1, contentMode: .fit)
         .clipped()
     }
 }

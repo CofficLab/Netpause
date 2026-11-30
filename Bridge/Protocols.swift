@@ -5,6 +5,12 @@ import NetworkExtension
     /// 注册
     /// - Parameter completionHandler: 注册结果回调
     func register(_ completionHandler: @escaping (Bool) -> Void)
+
+    /// 通知 Provider 某应用的规则发生变更，用于断开已建立的存量连接
+    /// - Parameters:
+    ///   - appId: 应用标识符
+    ///   - allowed: 变更后的规则（true=允许）
+    func updateRule(appId: String, allowed: Bool)
 }
 
 /// Provider --> App IPC

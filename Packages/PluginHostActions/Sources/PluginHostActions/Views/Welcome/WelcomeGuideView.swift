@@ -58,16 +58,6 @@ public struct WelcomeGuideView: View {
                             AnyView(NetworkFilterDiagramView())
                         }
                     )
-                } else if currentStep == 2 {
-                    stepView(
-                        title: "Toolbar Actions",
-                        description: "The toolbar at the top provides common actions. More advanced options are in the overflow menu on the right.",
-                        icon: "menubar.rectangle",
-                        color: theme.primarySecondary,
-                        customContent: {
-                            AnyView(ToolbarDiagramView())
-                        }
-                    )
                 } else {
                     stepView(
                         title: "How It Works",
@@ -85,7 +75,7 @@ public struct WelcomeGuideView: View {
             VStack(spacing: AppUI.Spacing.md) {
                 // 进度指示器
                 HStack(spacing: AppUI.Spacing.xs) {
-                    ForEach(0..<4, id: \.self) { index in
+                    ForEach(0..<3, id: \.self) { index in
                         Circle()
                             .fill(index == currentStep ? theme.primary : theme.textSecondary.opacity(0.25))
                             .frame(width: 8, height: 8)
@@ -102,7 +92,7 @@ public struct WelcomeGuideView: View {
                     
                     Spacer()
                     
-                    if currentStep < 3 {
+                    if currentStep < 2 {
                         AppButton("Next", style: .primary) {
                             currentStep += 1
                         }

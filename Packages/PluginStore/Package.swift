@@ -18,6 +18,10 @@ let package = Package(
         .package(url: "https://github.com/lumi-softworks/LumiKernel.git", from: "1.1.0"),
         .package(url: "https://github.com/lumi-softworks/LumiPluginStore.git", from: "1.0.1"),
         .package(url: "https://github.com/lumi-softworks/LumiProviders.git", from: "1.21.0"),
+        // LumiStoreConfiguration.Commerce.init 的跨模块默认参数会把
+        // KitStoreKit.StoreKitSubscriptionAggregator 的符号物化进调用方
+        // （本包 .o），Xcode 的包产品框架独立链接必须直接带上 KitStoreKit。
+        .package(url: "https://github.com/lumi-softworks/LumiStoreKit.git", from: "1.0.4"),
         .package(name: "ProviderStoreKit", path: "../ProviderStoreKit"),
     ],
     targets: [
@@ -26,6 +30,7 @@ let package = Package(
             dependencies: [
                 .product(name: "KernelCore", package: "LumiKernel"),
                 .product(name: "LumiPluginStore", package: "LumiPluginStore"),
+                .product(name: "KitStoreKit", package: "LumiStoreKit"),
                 .product(name: "ProviderStore", package: "LumiProviders"),
                 "ProviderStoreKit",
             ],

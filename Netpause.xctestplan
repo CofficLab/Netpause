@@ -1,0 +1,31 @@
+{
+  "configurations" : [
+    {
+      "id" : "D2A5C1E8-3B47-4F0D-9C6A-11E2F3A4B5C6",
+      "name" : "Default",
+      "options" : {
+
+      }
+    }
+  ],
+  "defaultOptions" : {
+    "codeCoverage" : true
+  },
+  "testTargets" : [
+    {
+      "target" : {
+        "containerPath" : "container:Netpause.xcodeproj",
+        "identifier" : "D10000000000000000000009",
+        "name" : "NetpauseTests"
+      }
+    },
+    {
+      "target" : {
+        "containerPath" : "container:Netpause.xcodeproj",
+        "identifier" : "D10000000000000000000005",
+        "name" : "NetpauseUITests"
+      }
+    }
+  ],
+  "version" : 1
+}

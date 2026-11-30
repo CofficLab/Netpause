@@ -39,6 +39,8 @@ final class MenuBarAppsModel {
     private var liveIds: Set<String> = []
     private var rowsByID: [String: MenuBarAppRowModel] = [:]
     private var catalog: (any AppResolving)?
+    /// 可管理判定（由 `run` 从设置数据源注入）；`applySnapshot` 默认全部可管理。
+    var isManageable: @MainActor (String) -> Bool = { _ in true }
 
     func row(id: String) -> MenuBarAppRowModel? {
         rowsByID[id]
@@ -77,6 +79,7 @@ final class MenuBarAppsModel {
     ) async {
         self.catalog = catalog
         guard let settings, let events else { return }
+        isManageable = { settings.isManageable($0) }
 
         // 先取快照，再订阅增量，避免订阅建立期间的更新丢失。
         applySessionIds(events.sessionAppIds)
@@ -126,16 +129,25 @@ final class MenuBarAppsModel {
 
     // MARK: - 状态应用
 
+    /// 列表按「所属应用」建行：XPC 辅助进程与主应用合并为同一行；
+    /// 系统守护进程等不可管理的进程不建行。
+    private func visibleId(_ id: String) -> String? {
+        let appId = catalog?.canonicalId(for: id) ?? id
+        guard !appId.isEmpty, isManageable(appId) else { return nil }
+        return appId
+    }
+
     private func applySessionIds(_ ids: [String]) {
-        let next = Set(ids)
+        let next = Set(ids.compactMap(visibleId))
         guard next != sessionIds else { return }
         sessionIds = next
         rebuildRows()
     }
 
     private func applyDeniedIds(_ ids: Set<String>) {
-        guard ids != deniedIds else { return }
-        deniedIds = ids
+        let next = Set(ids.compactMap(visibleId))
+        guard next != deniedIds else { return }
+        deniedIds = next
         rebuildRows()
     }
 
@@ -143,7 +155,14 @@ final class MenuBarAppsModel {
         var speedByID: [String: AppNetworkSpeed] = [:]
         speedByID.reserveCapacity(speeds.count)
         for speed in speeds {
-            speedByID[speed.appId] = speed
+            guard let appId = visibleId(speed.appId) else { continue }
+            let download = (speedByID[appId]?.downloadBytesPerSecond ?? 0) + speed.downloadBytesPerSecond
+            let upload = (speedByID[appId]?.uploadBytesPerSecond ?? 0) + speed.uploadBytesPerSecond
+            speedByID[appId] = AppNetworkSpeed(
+                appId: appId,
+                downloadBytesPerSecond: download,
+                uploadBytesPerSecond: upload
+            )
         }
 
         let nextLive = Set(speedByID.keys)
