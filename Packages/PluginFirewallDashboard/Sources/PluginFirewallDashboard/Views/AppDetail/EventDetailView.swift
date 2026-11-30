@@ -105,7 +105,7 @@ struct EventDetailView: View {
             )
             .accessibilityIdentifier("netpause.events.direction-filter")
 
-            AppButton("Export Recent Logs", systemImage: "arrow.down.circle", style: .secondary, size: .small) {
+            AppButton(String(localized: "Export Recent Logs"), systemImage: "arrow.down.circle", style: .secondary, size: .small) {
                 Task {
                     await exportRecentLogs()
                 }

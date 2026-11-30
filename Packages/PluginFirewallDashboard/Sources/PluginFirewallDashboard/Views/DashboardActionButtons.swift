@@ -6,7 +6,7 @@ import SwiftUI
 
 struct DashboardOpenSystemSettingsButton: View {
     var body: some View {
-        AppButton("Open System Settings", systemImage: "gearshape", style: .secondary, fillsWidth: true) {
+        AppButton(String(localized: "Open System Settings"), systemImage: "gearshape", style: .secondary, fillsWidth: true) {
             guard let url = URL(string: "x-apple.systempreferences:com.apple.ExtensionsPreferences?extensionPointIdentifier=com.apple.system_extension.network_extension.extension-point") else { return }
             NSWorkspace.shared.open(url)
         }

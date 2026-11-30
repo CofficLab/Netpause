@@ -42,7 +42,7 @@ struct FirewallMenuBarPopoverView: View {
             actionButton
         } content: {
             if let errorMessage {
-                AppStatusBanner(kind: .error, title: "Action Failed", message: errorMessage)
+                AppStatusBanner(kind: .error, title: String(localized: "Action Failed"), message: errorMessage)
                     .padding(.horizontal, 8)
             }
 
@@ -79,11 +79,11 @@ struct FirewallMenuBarPopoverView: View {
     @ViewBuilder
     private var actionButton: some View {
         if snapshot.state.isRunning() {
-            AppButton("Stop", style: .secondary, size: .small, action: stop)
+            AppButton(String(localized: "Stop"), style: .secondary, size: .small, action: stop)
                 .disabled(isBusy || !snapshot.canStop)
                 .accessibilityIdentifier("netpause.menubar.firewall.stop")
         } else {
-            AppButton("Start", style: .primary, size: .small, action: start)
+            AppButton(String(localized: "Start"), style: .primary, size: .small, action: start)
                 .disabled(isBusy || !snapshot.canStart)
                 .accessibilityIdentifier("netpause.menubar.firewall.start")
         }

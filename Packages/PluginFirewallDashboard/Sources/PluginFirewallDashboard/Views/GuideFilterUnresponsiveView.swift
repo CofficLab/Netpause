@@ -33,7 +33,7 @@ struct FilterUnresponsiveView: View {
                     .fixedSize(horizontal: false, vertical: true)
 
                 if let errorMessage {
-                    AppStatusBanner(kind: .error, title: "Repair Failed", message: errorMessage)
+                    AppStatusBanner(kind: .error, title: String(localized: "Repair Failed"), message: errorMessage)
                 }
 
                 AppButton(
