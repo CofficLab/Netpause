@@ -1,13 +1,13 @@
 {
-  "originHash" : "a6a66bf31b156a886fadc16a5fc83eab8a227975eddceb3621aac3721920a6d5",
+  "originHash" : "670a4862f54a71391a78ab492e189288341c6218e72fdf219e3133ef46379f1b",
   "pins" : [
     {
       "identity" : "lumifactory",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/lumi-softworks/LumiFactory.git",
       "state" : {
-        "revision" : "accfdc90cbc79ad529be092d770190f0fbfb5785",
-        "version" : "1.7.10"
+        "revision" : "a47314517d33af5c9107984499bc50825826226b",
+        "version" : "1.7.11"
       }
     },
     {

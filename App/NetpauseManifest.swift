@@ -107,6 +107,9 @@ enum NetpauseManifest {
             activatesApplication: true,
             accessibilityIdentifier: "netpause.menu-bar",
             wrapPopup: { themed, kernel in injectEnvironment(themed, kernel: kernel) },
+            headerAccessory: { kernel in
+                AnyView(FirewallHeaderAccessory(firewall: kernel.resolveProvider(FirewallProviding.self)))
+            },
             menuItems: [
                 HostStatusMenuItem(
                     title: String(localized: "Settings…"),
