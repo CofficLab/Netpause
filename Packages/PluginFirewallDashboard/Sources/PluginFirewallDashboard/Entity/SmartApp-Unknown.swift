@@ -13,7 +13,6 @@ extension SmartApp {
                     startPoint: .top,
                     endPoint: .bottom
                 ))
-                .aspectRatio(1, contentMode: .fit)
                 .shadow(color: .black.opacity(0.2), radius: 2, x: 0, y: 1)
             
             Image(systemName: "app.fill")
@@ -22,8 +21,9 @@ extension SmartApp {
                 .padding(6)
                 .foregroundColor(.white)
         }
-        // 尺寸交给外层 `.frame`，避免默认图标固定 30pt 撑破调用方槽位。
+        // 与 createSystemIcon 保持一致：padding 留出内边距，避免比普通应用图标大。
         .aspectRatio(1, contentMode: .fit)
+        .padding(3)
         .clipped()
     }
 }
