@@ -22,7 +22,7 @@ struct BrandLogoPluginTests {
         #expect(plugin.id == "brand-logo")
         #expect(plugin.order == 20)
         #expect(plugin.metadata.id == "brand-logo")
-        #expect(plugin.metadata.name == "品牌图标")
+        #expect(plugin.metadata.name == String(localized: "Brand Logo"))
         #expect(plugin.metadata.policy == .alwaysOn)
     }
 
@@ -42,5 +42,16 @@ struct BrandLogoPluginTests {
         try plugin.onShutdown(kernel: kernel)
 
         #expect(logo.allLogoItems.isEmpty)
+    }
+
+    @Test("缺失 LogoProviding 时 onBoot/onShutdown 静默跳过（可选依赖）")
+    func onBootWithoutLogoProvidingIsSilentNoOp() throws {
+        let kernel = KernelCoreContainer()
+        let plugin = BrandLogoPlugin()
+
+        // 可选依赖：未注册 LogoProviding 也不抛错，插件照常启动。
+        try kernel.start(plugins: [plugin])
+        try plugin.onShutdown(kernel: kernel)
+        try plugin.onUnregister(kernel: kernel)
     }
 }

@@ -13,8 +13,8 @@ public final class FirewallDashboardPlugin: SuperPlugin {
     public let dependencies = ["firewall", "appsettings", "eventstore", "store"]
     public let metadata = PluginMetadata(
         id: "firewall-dashboard",
-        name: "防火墙面板",
-        description: "向菜单栏弹窗注入防火墙状态、应用列表与事件详情",
+        name: String(localized: "Firewall Dashboard"),
+        description: String(localized: "Adds firewall status, app lists, and event details to the menu bar popover"),
         version: "1.0",
         policy: .enabledByDefault
     )
@@ -59,7 +59,7 @@ public final class FirewallDashboardPlugin: SuperPlugin {
         // 避免菜单栏出现「品牌图标 + 状态图标」两个图标。
         menuBar.addPopup(MenuBarContribution(
             id: id,
-            title: "TravelMode",
+            title: "Netpause",
             order: 10,
             ownerPluginID: id
         ) {

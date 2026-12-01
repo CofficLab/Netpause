@@ -13,6 +13,7 @@ struct SmartAppTests {
         let a = SmartApp(
             id: "com.app",
             name: "App",
+            summary: "A test app",
             isSystemApp: true,
             hidden: true,
             isSample: true,
@@ -22,6 +23,7 @@ struct SmartAppTests {
         let b = SmartApp(
             id: "com.app",
             name: "App",
+            summary: "A test app",
             isSystemApp: true,
             hidden: true,
             isSample: true,
@@ -31,13 +33,14 @@ struct SmartAppTests {
         #expect(a == b)
 
         // 逐字段扰动都应打破相等。
-        #expect(a != SmartApp(id: "other", name: "App", isSystemApp: true, hidden: true, isSample: true, isProxy: true, bundleURL: a.bundleURL))
-        #expect(a != SmartApp(id: "com.app", name: "Other", isSystemApp: true, hidden: true, isSample: true, isProxy: true, bundleURL: a.bundleURL))
-        #expect(a != SmartApp(id: "com.app", name: "App", isSystemApp: false, hidden: true, isSample: true, isProxy: true, bundleURL: a.bundleURL))
-        #expect(a != SmartApp(id: "com.app", name: "App", isSystemApp: true, hidden: false, isSample: true, isProxy: true, bundleURL: a.bundleURL))
-        #expect(a != SmartApp(id: "com.app", name: "App", isSystemApp: true, hidden: true, isSample: false, isProxy: true, bundleURL: a.bundleURL))
-        #expect(a != SmartApp(id: "com.app", name: "App", isSystemApp: true, hidden: true, isSample: true, isProxy: false, bundleURL: a.bundleURL))
-        #expect(a != SmartApp(id: "com.app", name: "App", isSystemApp: true, hidden: true, isSample: true, isProxy: true, bundleURL: nil))
+        #expect(a != SmartApp(id: "other", name: "App", summary: "A test app", isSystemApp: true, hidden: true, isSample: true, isProxy: true, bundleURL: a.bundleURL))
+        #expect(a != SmartApp(id: "com.app", name: "Other", summary: "A test app", isSystemApp: true, hidden: true, isSample: true, isProxy: true, bundleURL: a.bundleURL))
+        #expect(a != SmartApp(id: "com.app", name: "App", summary: "Changed", isSystemApp: true, hidden: true, isSample: true, isProxy: true, bundleURL: a.bundleURL))
+        #expect(a != SmartApp(id: "com.app", name: "App", summary: "A test app", isSystemApp: false, hidden: true, isSample: true, isProxy: true, bundleURL: a.bundleURL))
+        #expect(a != SmartApp(id: "com.app", name: "App", summary: "A test app", isSystemApp: true, hidden: false, isSample: true, isProxy: true, bundleURL: a.bundleURL))
+        #expect(a != SmartApp(id: "com.app", name: "App", summary: "A test app", isSystemApp: true, hidden: true, isSample: false, isProxy: true, bundleURL: a.bundleURL))
+        #expect(a != SmartApp(id: "com.app", name: "App", summary: "A test app", isSystemApp: true, hidden: true, isSample: true, isProxy: false, bundleURL: a.bundleURL))
+        #expect(a != SmartApp(id: "com.app", name: "App", summary: "A test app", isSystemApp: true, hidden: true, isSample: true, isProxy: true, bundleURL: nil))
     }
 
     // MARK: - 推导属性
@@ -64,6 +67,7 @@ struct SmartAppTests {
         let app = SmartApp(id: "com.app", name: "App")
         #expect(app.id == "com.app")
         #expect(app.name == "App")
+        #expect(app.summary == nil)
         #expect(!app.isSystemApp)
         #expect(!app.hidden)
         #expect(!app.isSample)
@@ -77,7 +81,7 @@ struct SmartAppTests {
     func unknownApp() {
         let app = SmartApp.unknownApp("com.unknown.app")
         #expect(app.id == "com.unknown.app")
-        #expect(app.name == "未知")
+        #expect(app.name == "Unknown")
         #expect(!app.isSystemApp)
         #expect(!app.hidden)
         #expect(!app.isProxy)

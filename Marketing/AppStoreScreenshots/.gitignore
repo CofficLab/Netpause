@@ -1,0 +1,3 @@
+# 渲染产物，由 src/ + render.sh 生成
+/mac-*/
+.DS_Store

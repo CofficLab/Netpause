@@ -59,6 +59,20 @@ final class AppNetworkSpeedMonitorTests: XCTestCase {
         XCTAssertEqual(update?.first?.appId, "second")
     }
 
+    func testIngestFoldsHelperProcessesIntoOwnerApp() {
+        let identity = AppOwnerResolver(owners: ["com.apple.Safari"], observesWorkspace: false)
+        let monitor = AppNetworkSpeedMonitor(identity: identity)
+
+        monitor.ingest([
+            AppNetworkSpeedMonitor.Sample(appId: "com.apple.Safari.PasswordBreachAgent", bytesIn: 1000, bytesOut: 0, elapsed: 1),
+            AppNetworkSpeedMonitor.Sample(appId: ".com.apple.Safari", bytesIn: 2000, bytesOut: 400, elapsed: 1),
+        ])
+
+        XCTAssertEqual(monitor.snapshot.map(\.appId), ["com.apple.Safari"])
+        XCTAssertEqual(monitor.snapshot[0].downloadBytesPerSecond, 3000, accuracy: 0.001)
+        XCTAssertEqual(monitor.snapshot[0].uploadBytesPerSecond, 400, accuracy: 0.001)
+    }
+
     func testPromptBridgeParsesTrafficDictionaries() async throws {
         let monitor = AppNetworkSpeedMonitor()
         let bridge = PromptUserBridge(controller: nil, speedMonitor: monitor)

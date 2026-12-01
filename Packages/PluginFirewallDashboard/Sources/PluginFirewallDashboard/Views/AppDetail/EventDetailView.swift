@@ -43,7 +43,7 @@ struct EventDetailView: View {
             showShadow: false
         ) {
             VStack(alignment: .leading, spacing: AppUI.Spacing.sm) {
-                Text("事件详情")
+                Text("Event Details")
                     .font(.appSectionTitle)
                     .foregroundStyle(theme.textPrimary)
 
@@ -65,7 +65,7 @@ struct EventDetailView: View {
             }
         }
         .accessibilityElement(children: .contain)
-        .accessibilityIdentifier("netto.events.detail")
+        .accessibilityIdentifier("netpause.events.detail")
         .onAppear {
             updateDataSource()
         }
@@ -88,29 +88,29 @@ struct EventDetailView: View {
     private var filterBar: some View {
         HStack(spacing: AppUI.Spacing.sm) {
             AppSegmentedControl(
-                StatusFilter.allCases.map(\.rawValue),
+                StatusFilter.allCases.map(\.title),
                 selection: statusSelection,
                 maxWidth: 180,
-                accessibilityIdentifiers: StatusFilter.allCases.map { "netto.events.status.\($0.rawValue)" }
+                accessibilityIdentifiers: StatusFilter.allCases.map { "netpause.events.status.\($0.rawValue)" }
             )
-            .accessibilityIdentifier("netto.events.status-filter")
+            .accessibilityIdentifier("netpause.events.status-filter")
 
             Spacer(minLength: 0)
 
             AppSegmentedControl(
-                DirectionFilter.allCases.map(\.rawValue),
+                DirectionFilter.allCases.map(\.title),
                 selection: directionSelection,
                 maxWidth: 180,
-                accessibilityIdentifiers: DirectionFilter.allCases.map { "netto.events.direction.\($0.rawValue)" }
+                accessibilityIdentifiers: DirectionFilter.allCases.map { "netpause.events.direction.\($0.rawValue)" }
             )
-            .accessibilityIdentifier("netto.events.direction-filter")
+            .accessibilityIdentifier("netpause.events.direction-filter")
 
-            AppButton("导出近期日志", systemImage: "arrow.down.circle", style: .secondary, size: .small) {
+            AppButton(String(localized: "Export Recent Logs"), systemImage: "arrow.down.circle", style: .secondary, size: .small) {
                 Task {
                     await exportRecentLogs()
                 }
             }
-            .accessibilityIdentifier("netto.events.export")
+            .accessibilityIdentifier("netpause.events.export")
         }
     }
 
@@ -200,7 +200,7 @@ extension EventDetailView {
                 direction: directionValue,
                 directory: directory
             )
-            shell.post(ToastMessage(description: "已导出到下载目录"))
+            shell.post(ToastMessage(description: String(localized: "Exported to Downloads")))
         } catch {
             shell.postError(error.localizedDescription)
         }

@@ -10,6 +10,20 @@
 	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>en</string>
+		<string>zh-Hans</string>
+		<string>zh-Hant</string>
+		<string>zh-HK</string>
+		<string>zh-TW</string>
+		<string>ja</string>
+		<string>es</string>
+		<string>de</string>
+		<string>fr</string>
+		<string>pt-BR</string>
+		<string>ko</string>
+	</array>
 	<key>CFBundleName</key>
 	<string>$(PRODUCT_NAME)</string>
 	<key>CFBundlePackageType</key>
@@ -17,7 +31,7 @@
 	<key>CFBundleShortVersionString</key>
 	<string>$(MARKETING_VERSION)</string>
 	<key>CFBundleVersion</key>
-	<string>120</string>
+	<string>128</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>LSApplicationCategoryType</key>
@@ -33,6 +47,6 @@
 	<key>NSSupportsSuddenTermination</key>
 	<true/>
 	<key>NSSystemExtensionUsageDescription</key>
-	<string>安装系统扩展来实现网络监控功能</string>
+	<string>Install a system extension to enable network monitoring.</string>
 </dict>
 </plist>

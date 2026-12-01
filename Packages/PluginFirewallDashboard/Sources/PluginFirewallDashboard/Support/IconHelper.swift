@@ -22,7 +22,6 @@ public struct IconHelper {
                     startPoint: .top,
                     endPoint: .bottom
                 ))
-                .aspectRatio(1, contentMode: .fit)
                 .shadow(color: .black.opacity(0.2), radius: 2, x: 0, y: 1)
             
             if isSystemIcon {
@@ -38,7 +37,10 @@ public struct IconHelper {
                     .padding(6)
             }
         }
-        .frame(width: 34, height: 34)
+        // 用 aspectRatio 保持 1:1，再用 padding 留出与 NSImage 图标一致的内边距，
+        // 避免系统图标在相同 slot 里显得更大。
+        .aspectRatio(1, contentMode: .fit)
+        .padding(3)
         .clipped()
     }
 }

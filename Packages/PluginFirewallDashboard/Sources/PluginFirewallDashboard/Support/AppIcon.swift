@@ -14,7 +14,11 @@ struct AppIcon: View {
             if app.isSystemApp, let systemIcon = SmartApp.getSystemAppIcon(app.id) {
                 systemIcon
             } else if let image = catalog?.icon(for: app.id) {
+                // 与生成图标一致，按外层给定的槽位缩放；不缩放会固定画在 32pt。
                 Image(nsImage: image)
+                    .resizable()
+                    .interpolation(.high)
+                    .scaledToFit()
             } else {
                 SmartApp.getDefaultIcon()
             }

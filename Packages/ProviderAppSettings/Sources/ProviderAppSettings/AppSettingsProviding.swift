@@ -55,6 +55,16 @@ public protocol AppSettingsProviding: AnyObject, Sendable {
     /// 删除规则。
     func delete(_ appId: String) async throws
 
+    /// 是否为用户可管理的应用；系统守护进程、后台辅助进程返回 false。
+    ///
+    /// 此类进程被禁止会直接影响系统功能：决策强制放行、界面不展示。
+    func isManageable(_ appId: String) -> Bool
+
     /// 观察变更（替代 NotificationCenter）。
     func observeChanges() -> AsyncStream<AppSettingsChange>
+}
+
+extension AppSettingsProviding {
+    /// 默认不限制：测试替身与不关心系统进程的实现无需实现本方法。
+    public func isManageable(_ appId: String) -> Bool { true }
 }
