@@ -1,5 +1,4 @@
 import KernelCore
-import ProviderAppSettings
 import ProviderFirewall
 import ProviderMenuBar
 import ProviderShell
@@ -18,9 +17,6 @@ public final class FirewallDashboardPlugin: SuperPlugin {
         version: "1.0",
         policy: .enabledByDefault
     )
-
-    /// 面板共享的「被阻止应用」观察者（单消费者流，必须共用）。
-    private var deniedApps: MenuBarDeniedAppsModel?
 
     public init() {}
 
@@ -47,10 +43,6 @@ public final class FirewallDashboardPlugin: SuperPlugin {
     private func contribute(to kernel: KernelCoreContainer) throws {
         let menuBar = try kernel.requireProvider(MenuBarProviding.self)
         let firewall = try kernel.requireProvider(FirewallProviding.self)
-        let settings = try kernel.requireProvider(AppSettingsProviding.self)
-
-        let deniedApps = deniedApps ?? MenuBarDeniedAppsModel(settings: settings)
-        self.deniedApps = deniedApps
 
         try kernel.trackContribution(ownerPluginID: id) {
             menuBar.removeItems(ownedBy: self.id)
@@ -63,7 +55,7 @@ public final class FirewallDashboardPlugin: SuperPlugin {
             order: 10,
             ownerPluginID: id
         ) {
-            FirewallMenuBarPopoverView(firewall: firewall, deniedApps: deniedApps)
+            FirewallMenuBarPopoverView(firewall: firewall)
         })
     }
 
