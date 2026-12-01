@@ -33,6 +33,12 @@ struct MenuBarAppHoverDetailView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             header
+            if let summary = app.summary {
+                Text(summary)
+                    .font(.appCaption)
+                    .foregroundStyle(theme.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             Divider()
             speedSection(row.speed)
             ruleSection(isDenied: row.isDenied)

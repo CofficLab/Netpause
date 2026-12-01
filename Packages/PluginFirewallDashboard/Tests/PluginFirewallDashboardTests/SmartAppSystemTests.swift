@@ -21,6 +21,14 @@ struct SmartAppSystemTests {
         }
     }
 
+    @Test("所有系统进程都有简介")
+    func systemAppsHaveSummary() {
+        for app in SmartApp.allSystemApps {
+            #expect(app.summary != nil, "系统进程应提供简介：\(app.id) (\(app.name))")
+            #expect(!app.summary!.isEmpty, "系统进程简介不应为空：\(app.id)")
+        }
+    }
+
     @Test("系统应用 id 以点开头（Apple 约定）")
     func systemIdsUseDottedConvention() {
         for app in SmartApp.allSystemApps {

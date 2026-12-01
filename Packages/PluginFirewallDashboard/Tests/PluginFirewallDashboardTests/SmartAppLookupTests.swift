@@ -71,7 +71,7 @@ struct SmartAppLookupTests {
         #expect(SmartApp.samples == SmartApp.allSystemApps)
     }
 
-    @Test("系统应用目录：ID 唯一、全部标记为系统应用；仅 4 个用户可见应用不隐藏")
+    @Test("系统应用目录：ID 唯一、全部标记为系统应用；仅用户可见应用不隐藏")
     func systemCatalogInvariantsExtra() {
         let apps = SmartApp.allSystemApps
 
@@ -79,15 +79,21 @@ struct SmartAppLookupTests {
         #expect(apps.allSatisfy { $0.isSystemApp })
 
         // 目录里绝大多数条目是后台系统组件（hidden: true）；
-        // 只有 4 个面向用户的系统应用显式标为 hidden: false。
+        // 面向用户的系统应用显式标为 hidden: false。
         let visible = apps.filter { !$0.hidden }.map(\.id).sorted()
         #expect(visible == [
             ".com.apple.AppStore",
             ".com.apple.Notes",
+            ".com.apple.Safari",
+            ".com.apple.SoftwareUpdate",
             ".com.apple.bird",
-            ".com.apple.cloudd"
+            ".com.apple.cloudd",
+            ".com.apple.dock",
+            ".com.apple.finder",
+            ".com.apple.mail",
+            ".com.apple.messages",
         ])
-        #expect(apps.count - visible.count == 23)
+        #expect(apps.count - visible.count == 35)
     }
 }
 

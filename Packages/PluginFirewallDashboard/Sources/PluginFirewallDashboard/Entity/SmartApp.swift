@@ -10,6 +10,9 @@ public struct SmartApp: Identifiable, Sendable, Equatable {
     public var id: String
     public var name: String
 
+    /// 进程简介，用一句话说明该进程的功能
+    public var summary: String?
+
     /// 是否是系统应用
     public var isSystemApp: Bool = false
 
@@ -34,6 +37,7 @@ public struct SmartApp: Identifiable, Sendable, Equatable {
     public static func == (lhs: SmartApp, rhs: SmartApp) -> Bool {
         return lhs.id == rhs.id &&
                lhs.name == rhs.name &&
+               lhs.summary == rhs.summary &&
                lhs.isSystemApp == rhs.isSystemApp &&
                lhs.hidden == rhs.hidden &&
                lhs.isSample == rhs.isSample &&
