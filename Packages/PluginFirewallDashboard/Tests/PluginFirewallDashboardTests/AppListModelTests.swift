@@ -104,6 +104,24 @@ struct MenuBarAppsModelTests {
         #expect(model.rows(for: .All).map(\.id) == ["com.alpha"])
     }
 
+    @Test("连字符签名的特权 helper 折叠到主应用，只保留一行")
+    func foldsHyphenSignedHelperIntoOwner() {
+        let (model, catalog) = makeModel()
+        let appId = "io.github.clash-verge-rev.clash-verge-rev"
+        let helperId = "\(appId)-service-ipc"
+        catalog.owners = [appId]
+        catalog.apps[appId] = SmartApp(id: appId, name: "Clash Verge")
+
+        model.applySnapshot(
+            catalog: catalog,
+            sessionIds: [appId, helperId],
+            deniedIds: [],
+            speeds: [speed(helperId)]
+        )
+
+        #expect(model.rows(for: .All).map(\.id) == [appId])
+    }
+
     @Test("系统守护进程不建行：会话、规则与网速都忽略")
     func hidesUnmanageableProcesses() {
         let (model, catalog) = makeModel()
