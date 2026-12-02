@@ -103,6 +103,14 @@ extension SmartApp {
             isSystemApp: true,
             hidden: true
         ),
+
+        SmartApp(
+            id: "com.apple.identityservicesd",
+            name: "Identity Services Daemon",
+            summary: String(localized: "提供 iMessage、FaceTime 与 Apple ID 的身份认证服务"),
+            isSystemApp: true,
+            hidden: true
+        ),
         
         // MARK: - 设备发现与连接
         

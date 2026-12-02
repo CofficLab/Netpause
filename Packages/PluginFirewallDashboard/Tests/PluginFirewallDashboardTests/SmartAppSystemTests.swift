@@ -29,11 +29,19 @@ struct SmartAppSystemTests {
         }
     }
 
-    @Test("系统应用 id 以点开头（Apple 约定）")
-    func systemIdsUseDottedConvention() {
+    @Test("系统应用 id 采用 Apple 标识：无 Bundle 进程用 '.' 前缀，带 Bundle 的用 com.apple.*")
+    func systemIdsUseAppleIdentifierConvention() {
         for app in SmartApp.allSystemApps {
-            #expect(app.id.hasPrefix("."), "系统应用 id 应以 '.' 开头：\(app.id)")
+            let conforms = app.id.hasPrefix(".") || app.id.hasPrefix("com.apple.")
+            #expect(conforms, "系统应用 id 应为 '.' 前缀或 com.apple.*：\(app.id)")
         }
+    }
+
+    @Test("identityservicesd 收录为隐藏系统应用")
+    func identityServicesHidden() throws {
+        let app = try #require(SmartApp.getSystemApp("com.apple.identityservicesd"))
+        #expect(app.isSystemApp)
+        #expect(app.hidden, "身份服务守护进程不应出现在常规列表")
     }
 
     @Test("getSystemApp 命中已知 id")
