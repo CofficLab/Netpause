@@ -112,6 +112,19 @@ final class AppSettingsStoreTests: XCTestCase {
         XCTAssertFalse(AppSettingsStore.isSystemProcessIdentifier("com.google.keystone.daemon"))
     }
 
+    /// LS 能解析的系统服务组件不算用户应用；系统自带面向用户的应用不受影响。
+    func testSystemServiceLocationClassification() {
+        XCTAssertFalse(AppSettingsStore.isSystemServiceLocation(nil))
+        XCTAssertFalse(AppSettingsStore.isSystemServiceLocation(URL(fileURLWithPath: "/Applications/DingTalk.app")))
+        XCTAssertFalse(AppSettingsStore.isSystemServiceLocation(URL(fileURLWithPath: "/System/Applications/Mail.app")))
+        XCTAssertTrue(AppSettingsStore.isSystemServiceLocation(
+            URL(fileURLWithPath: "/System/Library/PrivateFrameworks/IDS.framework/identityservicesd.app")
+        ))
+        XCTAssertTrue(AppSettingsStore.isSystemServiceLocation(
+            URL(fileURLWithPath: "/Library/Developer/PrivateFrameworks/CoreSimulator.framework/Versions/A/XPCServices/SimulatorTrampoline.xpc")
+        ))
+    }
+
     func testDeleteRemovesRule() async throws {
         let (store, _) = try await makeStore()
         try await store.setDeny("x")

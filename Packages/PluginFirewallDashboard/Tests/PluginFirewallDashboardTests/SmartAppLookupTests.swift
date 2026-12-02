@@ -93,7 +93,7 @@ struct SmartAppLookupTests {
             ".com.apple.mail",
             ".com.apple.messages",
         ])
-        #expect(apps.count - visible.count == 37)
+        #expect(apps.count - visible.count == 41)
     }
 }
 

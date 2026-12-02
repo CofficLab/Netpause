@@ -51,6 +51,18 @@ struct SmartAppSystemTests {
         #expect(app.hidden, "模拟器辅助服务不应出现在常规列表")
     }
 
+    @Test("CoreSimulator 辅助进程全部收录为隐藏系统应用", arguments: [
+        "com.apple.CoreSimulator.CoreSimulatorService",
+        "com.apple.CoreSimulator.SimLaunchHost-arm64",
+        "com.apple.CoreSimulator.SimLaunchHost-x86",
+        "com.apple.CoreSimulator.simdiskimaged",
+    ])
+    func coreSimulatorHelpersHidden(id: String) throws {
+        let app = try #require(SmartApp.getSystemApp(id))
+        #expect(app.isSystemApp)
+        #expect(app.hidden, "模拟器辅助进程不应出现在常规列表：\(id)")
+    }
+
     @Test("getSystemApp 命中已知 id")
     func getSystemAppKnown() throws {
         let known = try #require(SmartApp.allSystemApps.first)
