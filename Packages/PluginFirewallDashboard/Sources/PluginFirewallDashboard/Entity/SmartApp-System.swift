@@ -375,6 +375,14 @@ extension SmartApp {
         // MARK: - 开发工具
         
         SmartApp(
+            id: "com.apple.CoreSimulator.SimulatorTrampoline",
+            name: "Simulator Trampoline",
+            summary: String(localized: "从宿主机启动并转接 iOS 模拟器内的 App 进程"),
+            isSystemApp: true,
+            hidden: true
+        ),
+        
+        SmartApp(
             id: ".com.apple.git-remote-http",
             name: String(localized: "Git Remote Helper"),
             summary: String(localized: "Git 版本控制的远程仓库 HTTP 传输辅助工具"),

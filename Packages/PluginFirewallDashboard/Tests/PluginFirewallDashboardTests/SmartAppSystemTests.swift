@@ -44,6 +44,13 @@ struct SmartAppSystemTests {
         #expect(app.hidden, "身份服务守护进程不应出现在常规列表")
     }
 
+    @Test("SimulatorTrampoline 收录为隐藏系统应用")
+    func simulatorTrampolineHidden() throws {
+        let app = try #require(SmartApp.getSystemApp("com.apple.CoreSimulator.SimulatorTrampoline"))
+        #expect(app.isSystemApp)
+        #expect(app.hidden, "模拟器辅助服务不应出现在常规列表")
+    }
+
     @Test("getSystemApp 命中已知 id")
     func getSystemAppKnown() throws {
         let known = try #require(SmartApp.allSystemApps.first)
