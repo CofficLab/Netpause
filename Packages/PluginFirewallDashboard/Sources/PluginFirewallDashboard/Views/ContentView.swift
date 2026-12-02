@@ -1,3 +1,4 @@
+import AppKit
 import LumiUI
 import ProviderAppSettings
 import ProviderFirewall
@@ -29,6 +30,8 @@ public struct ContentView: View {
     @State private var isFilterResponding = true
     /// App 与系统扩展的 IPC 是否已建立（断开时列表与决策都不可信）。
     @State private var isIPCConnected = true
+    /// 当前生效的本机系统代理；存在时按应用拦截对经代理的流量无效。
+    @State private var systemProxy: SystemProxyInfo?
 
     @MainActor
     public init() {}
@@ -60,6 +63,15 @@ public struct ContentView: View {
             )
         }
         .task { await observeFirewallState() }
+        // 系统代理可能随时被代理应用开关，激活时重新检测一次。
+        .task { systemProxy = SystemProxyDetector.current() }
+        .task {
+            for await _ in NotificationCenter.default.notifications(
+                named: NSApplication.didBecomeActiveNotification
+            ) {
+                systemProxy = SystemProxyDetector.current()
+            }
+        }
     }
 
     // MARK: - List
@@ -68,6 +80,11 @@ public struct ContentView: View {
         VStack(spacing: 8) {
             filterPicker
                 .padding(.horizontal, 12)
+
+            if let systemProxy {
+                SystemProxyNoticeView(proxy: systemProxy)
+                    .padding(.horizontal, 12)
+            }
 
             if filteredApps.isEmpty {
                 AppListEmptyView(displayType: ui.displayType)

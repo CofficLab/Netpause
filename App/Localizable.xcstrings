@@ -1,6 +1,256 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "System Proxy Detected" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "System Proxy Detected"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "检测到系统代理"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "偵測到系統代理"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "偵測到系統代理"
+          }
+        },
+        "zh-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "偵測到系統代理"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "システムプロキシを検出しました"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proxy del sistema detectado"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Systemproxy erkannt"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proxy système détecté"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proxy do sistema detectado"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "시스템 프록시가 감지되었습니다"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proxy di sistema rilevato"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Обнаружен системный прокси"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تم اكتشاف وكيل النظام"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sistem proxy'si algılandı"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Systeemproxy gedetecteerd"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wykryto proxy systemowe"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đã phát hiện proxy hệ thống"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ตรวจพบพร็อกซีของระบบ"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Proxy sistem terdeteksi"
+          }
+        }
+      }
+    },
+    "Traffic through the system proxy (such as Clash) bypasses Netpause, so per-app blocking has no effect. Turn off the system proxy or switch the proxy app to TUN mode." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Traffic through the system proxy (such as Clash) bypasses Netpause, so per-app blocking has no effect. Turn off the system proxy or switch the proxy app to TUN mode."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "经系统代理（如 Clash）的流量不经过 Netpause，按应用拦截对它无效。请关闭系统代理，或将代理应用切换为 TUN 模式。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "經系統代理（如 Clash）的流量不經過 Netpause，按應用程式攔截對它無效。請關閉系統代理，或將代理應用程式切換為 TUN 模式。"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "經系統代理（如 Clash）的流量不經過 Netpause，按應用程式攔截對它無效。請關閉系統代理，或將代理應用程式切換為 TUN 模式。"
+          }
+        },
+        "zh-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "經系統代理（如 Clash）的流量不經過 Netpause，按應用程式攔截對它無效。請關閉系統代理，或將代理應用程式切換為 TUN 模式。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "システムプロキシ（Clash など）経由の通信は Netpause を経由しないため、アプリ単位のブロックは効果がありません。システムプロキシをオフにするか、プロキシアプリを TUN モードに切り替えてください。"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El tráfico a través del proxy del sistema (como Clash) no pasa por Netpause, por lo que el bloqueo por app no tiene efecto. Desactiva el proxy del sistema o cambia la app de proxy al modo TUN."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Datenverkehr über den Systemproxy (z. B. Clash) läuft nicht durch Netpause, daher hat das Blockieren pro App keine Wirkung. Deaktiviere den Systemproxy oder stelle die Proxy-App auf den TUN-Modus um."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le trafic passant par le proxy système (comme Clash) ne passe pas par Netpause ; le blocage par app est donc sans effet. Désactivez le proxy système ou passez l'app de proxy en mode TUN."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O tráfego pelo proxy do sistema (como o Clash) não passa pelo Netpause, então o bloqueio por app não tem efeito. Desative o proxy do sistema ou mude o app de proxy para o modo TUN."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "시스템 프록시(예: Clash)를 통하는 트래픽은 Netpause를 거치지 않으므로 앱별 차단이 적용되지 않습니다. 시스템 프록시를 끄거나 프록시 앱을 TUN 모드로 전환하세요."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il traffico attraverso il proxy di sistema (come Clash) non passa da Netpause, quindi il blocco per app non ha effetto. Disattiva il proxy di sistema o passa l'app proxy alla modalità TUN."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Трафик через системный прокси (например, Clash) не проходит через Netpause, поэтому блокировка по приложениям не действует. Отключите системный прокси или переключите прокси-приложение в режим TUN."
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "لا تمر حركة المرور عبر وكيل النظام (مثل Clash) عبر Netpause، لذا لا يؤثر الحظر لكل تطبيق. أوقف وكيل النظام أو بدّل تطبيق الوكيل إلى وضع TUN."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sistem proxy'si (Clash gibi) üzerinden geçen trafik Netpause'tan geçmediği için uygulama bazlı engelleme etkisizdir. Sistem proxy'sini kapatın veya proxy uygulamasını TUN moduna geçirin."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verkeer via de systeemproxy (zoals Clash) gaat niet door Netpause, dus blokkeren per app heeft geen effect. Schakel de systeemproxy uit of zet de proxy-app in TUN-modus."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ruch przez proxy systemowe (np. Clash) nie przechodzi przez Netpause, więc blokowanie według aplikacji nie działa. Wyłącz proxy systemowe lub przełącz aplikację proxy w tryb TUN."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lưu lượng qua proxy hệ thống (như Clash) không đi qua Netpause, nên chặn theo ứng dụng không có tác dụng. Hãy tắt proxy hệ thống hoặc chuyển ứng dụng proxy sang chế độ TUN."
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ทราฟฟิกที่ผ่านพร็อกซีของระบบ (เช่น Clash) จะไม่ผ่าน Netpause ดังนั้นการบล็อกตามแอพจึงไม่มีผล ปิดพร็อกซีของระบบหรือเปลี่ยนแอพพร็อกซีเป็นโหมด TUN"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lalu lintas melalui proxy sistem (seperti Clash) tidak melewati Netpause, sehingga pemblokiran per aplikasi tidak berpengaruh. Matikan proxy sistem atau alihkan aplikasi proxy ke mode TUN."
+          }
+        }
+      }
+    },
     "(%lld subscriptions)" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -35707,6 +35957,131 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Instal ulang Ekstensi"
+          }
+        }
+      }
+    },
+    "Related App IDs" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Related App IDs"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "关联的应用 ID"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "關聯的應用 ID"
+          }
+        },
+        "zh-HK" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "關聯的應用程式 ID"
+          }
+        },
+        "zh-TW" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "關聯的應用程式 ID"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "関連するアプリ ID"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "IDs de app relacionados"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zugehörige App-IDs"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ID d’app associés"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "IDs de app relacionados"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "관련 앱 ID"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ID app correlati"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Связанные идентификаторы приложений"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "معرّفات التطبيقات المرتبطة"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İlgili Uygulama Kimlikleri"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gerelateerde app-ID's"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Powiązane identyfikatory aplikacji"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ID ứng dụng liên quan"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ID แอปที่เกี่ยวข้อง"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ID Aplikasi Terkait"
           }
         }
       }

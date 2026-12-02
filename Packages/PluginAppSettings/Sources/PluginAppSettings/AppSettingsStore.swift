@@ -70,8 +70,22 @@ public final class AppSettingsStore: AppSettingsProviding {
         if let app = NSWorkspace.shared.runningApplications.first(where: { $0.bundleIdentifier == id }) {
             return app.activationPolicy == .regular || isUserLocation(app.bundleURL)
         }
-        if NSWorkspace.shared.urlForApplication(withBundleIdentifier: id) != nil { return true }
+        if let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: id) {
+            return !isSystemServiceLocation(url)
+        }
         return !isSystemProcessIdentifier(id)
+    }
+
+    /// 系统服务位置：LS 能解析但位于系统框架或开发者目录的组件（如
+    /// `identityservicesd`、CoreSimulator 辅助服务）不属于用户应用；
+    /// `/System/Applications` 下是面向用户的系统应用，不算系统服务。
+    static func isSystemServiceLocation(_ url: URL?) -> Bool {
+        guard let path = url?.path else { return false }
+        if path.hasPrefix("/System/Applications/") { return false }
+        return path.hasPrefix("/System/")
+            || path.hasPrefix("/usr/")
+            || path.hasPrefix("/Library/Apple/")
+            || path.hasPrefix("/Library/Developer/")
     }
 
     /// LaunchServices 查不到应用实体时的兜底归类：`com.apple.*` 或无点

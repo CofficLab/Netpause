@@ -103,6 +103,14 @@ extension SmartApp {
             isSystemApp: true,
             hidden: true
         ),
+
+        SmartApp(
+            id: "com.apple.identityservicesd",
+            name: "Identity Services Daemon",
+            summary: String(localized: "提供 iMessage、FaceTime 与 Apple ID 的身份认证服务"),
+            isSystemApp: true,
+            hidden: true
+        ),
         
         // MARK: - 设备发现与连接
         
@@ -365,6 +373,46 @@ extension SmartApp {
         ),
         
         // MARK: - 开发工具
+        
+        SmartApp(
+            id: "com.apple.CoreSimulator.SimulatorTrampoline",
+            name: "Simulator Trampoline",
+            summary: String(localized: "从宿主机启动并转接 iOS 模拟器内的 App 进程"),
+            isSystemApp: true,
+            hidden: true
+        ),
+
+        SmartApp(
+            id: "com.apple.CoreSimulator.CoreSimulatorService",
+            name: "CoreSimulator Service",
+            summary: String(localized: "管理模拟器设备的后台服务"),
+            isSystemApp: true,
+            hidden: true
+        ),
+
+        SmartApp(
+            id: "com.apple.CoreSimulator.SimLaunchHost-arm64",
+            name: "Simulator Launch Host (arm64)",
+            summary: String(localized: "在 arm64 上启动模拟器内的进程"),
+            isSystemApp: true,
+            hidden: true
+        ),
+
+        SmartApp(
+            id: "com.apple.CoreSimulator.SimLaunchHost-x86",
+            name: "Simulator Launch Host (x86)",
+            summary: String(localized: "在 x86 上启动模拟器内的进程"),
+            isSystemApp: true,
+            hidden: true
+        ),
+
+        SmartApp(
+            id: "com.apple.CoreSimulator.simdiskimaged",
+            name: "Simulator Disk Image Daemon",
+            summary: String(localized: "管理模拟器使用的磁盘镜像"),
+            isSystemApp: true,
+            hidden: true
+        ),
         
         SmartApp(
             id: ".com.apple.git-remote-http",
