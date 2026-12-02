@@ -127,7 +127,20 @@ class FilterDataProvider: NEFilterDataProvider, @unchecked Sendable {
             return NEFilterRule(networkRule: inboundNetworkRule, action: .filterData)
         }
 
-        let filterSettings = NEFilterSettings(rules: filterRules, defaultAction: .filterData)
+        // 回环流量需要显式声明规则才会投递给内容过滤器；
+        // 否则走系统代理（127.0.0.1:port）的流量完全不可见。
+        let loopbackRules = ["127.0.0.1", "::1"].map { address -> NEFilterRule in
+            let endpoint = NWEndpoint.hostPort(host: NWEndpoint.Host(address), port: .any)
+            let loopbackNetworkRule = NENetworkRule(remoteNetworkEndpoint: endpoint,
+                                                    remotePrefix: 0,
+                                                    localNetworkEndpoint: endpoint,
+                                                    localPrefix: 0,
+                                                    protocol: .any,
+                                                    direction: .any)
+            return NEFilterRule(networkRule: loopbackNetworkRule, action: .filterData)
+        }
+
+        let filterSettings = NEFilterSettings(rules: filterRules + loopbackRules, defaultAction: .filterData)
 
         apply(filterSettings) { error in
             if let applyError = error {
