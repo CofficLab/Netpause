@@ -38,6 +38,10 @@ final class FirewallController: FirewallProviding, SystemExtensionRequestHandlin
     private var isUpgradePreparing = false
     /// 已自动尝试升级过的版本；失败后不再自动重试，避免反复弹授权。
     private var attemptedUpgradeVersion: String?
+    /// 是否正在重启过滤器会话以修复 IPC 关联。
+    private var isRepairingIPCSession = false
+    /// 上次会话修复时间；冷却期内刷新不再重复重启，避免反复中断过滤。
+    private var lastIPCSessionRepairAt: Date?
 
     /// 最近一次扩展心跳（流量上报）时间；nil 表示本次运行尚未收到。
     private var lastHeartbeatAt: Date?
@@ -188,9 +192,12 @@ final class FirewallController: FirewallProviding, SystemExtensionRequestHandlin
             }
 
             // 运行中但 IPC 未关联（扩展被替换/重启后端点缺失）：
-            // 顺带重试一次关联，用户点「重新检测」时能自愈。
-            if enabled, !isIPCConnected, ipcRecoveryTask == nil {
-                _ = await registerIPC()
+            // 顺带重试一次关联，用户点「重新检测」时能自愈；仍失败说明
+            // 扩展监听没有注册成功，重启过滤器会话让扩展重新注册。
+            if enabled, !isIPCConnected, ipcRecoveryTask == nil, !isRepairingIPCSession {
+                if await registerIPC() == false {
+                    await repairIPCSessionIfNeeded()
+                }
             }
         } catch {
             updateState(failure(error))
@@ -229,6 +236,10 @@ final class FirewallController: FirewallProviding, SystemExtensionRequestHandlin
                 return
             }
             pendingFilterResume = true
+            // 旧扩展退出并释放 NEMachServiceName 需要一点时间；立刻激活
+            // 会让新扩展的 listener 注册失败（Operation not permitted），
+            // 且之后不会再重试，表现为 App 永远连不上扩展。
+            try? await Task.sleep(for: .seconds(1.5))
         }
 
         system.submitSystemExtensionRequest(.activate)
@@ -501,6 +512,51 @@ final class FirewallController: FirewallProviding, SystemExtensionRequestHandlin
     /// IPC 重连尝试次数。
     private static let ipcRecoveryAttempts = 3
 
+    /// 会话修复的冷却时间：到期前刷新不再重复停用/启用过滤器。
+    private static let ipcSessionRepairCooldown: TimeInterval = 120
+    /// 会话修复后重新关联 IPC 的尝试次数。
+    private static let ipcSessionRepairAttempts = 5
+
+    /// 过滤器已启用但 IPC 无法关联时的会话级修复。
+    ///
+    /// 扩展热替换时旧进程可能仍占用 NEMachServiceName，新扩展的
+    /// listener 注册失败后不会自行重试（App 永远连不上，扩展全放行）。
+    /// 停用再启用过滤器会让扩展以新进程启动、重新注册监听，随后重建 IPC。
+    private func repairIPCSessionIfNeeded() async {
+        guard !isRepairingIPCSession else { return }
+        if let lastIPCSessionRepairAt,
+           Date().timeIntervalSince(lastIPCSessionRepairAt) < Self.ipcSessionRepairCooldown {
+            return
+        }
+
+        isRepairingIPCSession = true
+        lastIPCSessionRepairAt = Date()
+        defer { isRepairingIPCSession = false }
+
+        logger.info("IPC 未关联，重启过滤器会话以重新注册扩展监听")
+        do {
+            try await system.disableFilter()
+            // 等旧扩展退出并释放 Mach service 名称。
+            try? await Task.sleep(for: .seconds(2))
+            try await system.enableFilter()
+        } catch {
+            updateState(failure(error))
+            return
+        }
+
+        for attempt in 1...Self.ipcSessionRepairAttempts {
+            if await registerIPC() {
+                resetFilterHealth()
+                updateState(.running)
+                return
+            }
+            if attempt < Self.ipcSessionRepairAttempts {
+                try? await Task.sleep(for: .seconds(2))
+            }
+        }
+        logger.error("重启过滤器会话后仍无法与系统扩展建立 IPC 关联")
+    }
+
     /// 停止全部外部资源（onShutdown 调用）。
     func shutdown() {
         ipcRecoveryTask?.cancel()
@@ -539,16 +595,30 @@ final class FirewallController: FirewallProviding, SystemExtensionRequestHandlin
 
     /// 激活完成后的收尾：重建 IPC 关联；升级前停用的过滤器恢复启用。
     private func resumeAfterSystemExtensionActivation() async {
-        _ = await registerIPC()
-        guard pendingFilterResume else { return }
+        guard pendingFilterResume else {
+            _ = await registerIPC()
+            return
+        }
         pendingFilterResume = false
         do {
             if try await system.loadFilterEnabled() == false {
                 try await system.enableFilter()
             }
             resetFilterHealth()
+
+            // 扩展会话随过滤器启动，listener 可能尚未就绪：先关联一次，
+            // 失败后隔一会儿再试；仍失败说明注册没有成功，重启会话修复。
+            var connected = await registerIPC()
             updateState(.running)
             publishSnapshot()
+
+            if !connected {
+                try? await Task.sleep(for: .seconds(2))
+                connected = await registerIPC()
+            }
+            if !connected {
+                await repairIPCSessionIfNeeded()
+            }
         } catch {
             updateState(failure(error))
         }

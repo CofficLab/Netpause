@@ -84,6 +84,30 @@ final class FirewallSystemUpgradeTests: XCTestCase {
         XCTAssertEqual(ipc.registerCount, 1, "激活替换了扩展进程，必须重新关联 IPC")
     }
 
+    /// 激活后 IPC 注册失败（扩展 listener 未注册成功）时，必须通过重启
+    /// 过滤器会话让扩展重新注册监听，而不是停留在「运行中但连不上」。
+    func testActivationRepairsIPCByRestartingSession() async throws {
+        let (controller, system, ipc) = makeController()
+        system.filterEnabled = true
+        await controller.refresh()
+
+        controller.systemExtensionProperties([newerProperty()])
+        try await waitUntil {
+            system.disableCount == 1 && system.submittedRequests.last == .activate
+        }
+
+        ipc.registerResult = false
+        controller.systemExtensionActivationCompleted()
+
+        // 激活后的两次注册失败后触发会话修复（再次停用过滤器）。
+        try await waitUntil(timeout: 10) { system.disableCount == 2 }
+        ipc.registerResult = true
+
+        try await waitUntil(timeout: 10) { controller.snapshot.isIPCConnected }
+        XCTAssertEqual(controller.snapshot.state, .running)
+        XCTAssertTrue(system.filterEnabled)
+    }
+
     func testUpgradeFailureRestoresFilter() async throws {
         let (controller, system, _) = makeController()
         system.filterEnabled = true
