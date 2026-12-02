@@ -127,8 +127,9 @@ class FilterDataProvider: NEFilterDataProvider, @unchecked Sendable {
             return NEFilterRule(networkRule: inboundNetworkRule, action: .filterData)
         }
 
-        // 回环流量需要显式声明规则才会投递给内容过滤器；
-        // 否则走系统代理（127.0.0.1:port）的流量完全不可见。
+        // NENetworkRule 文档要求：回环流量必须显式声明规则才可能投递。
+        // 但实测 macOS 27.2 即使声明了仍不投递，系统代理（127.0.0.1:port）
+        // 的流量依旧不可见；保留规则以便系统修复后无需再改代码。
         let loopbackRules = ["127.0.0.1", "::1"].map { address -> NEFilterRule in
             let endpoint = NWEndpoint.hostPort(host: NWEndpoint.Host(address), port: .any)
             let loopbackNetworkRule = NENetworkRule(remoteNetworkEndpoint: endpoint,
