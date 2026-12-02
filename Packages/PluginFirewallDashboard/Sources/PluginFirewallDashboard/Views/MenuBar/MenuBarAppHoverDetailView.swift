@@ -1,5 +1,6 @@
 import AppKit
 import LumiUI
+import ProviderAppSettings
 import ProviderFirewall
 import SwiftUI
 
@@ -30,6 +31,11 @@ struct MenuBarAppHoverDetailView: View {
 
     private var app: SmartApp { row.app }
 
+    /// 折叠到本行的辅助进程 id；无折叠时为空，不展示该区块。
+    private var relatedIDs: [String] {
+        AppMembershipRegistry.shared.members(of: app.id)
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             header
@@ -42,6 +48,9 @@ struct MenuBarAppHoverDetailView: View {
             Divider()
             speedSection(row.speed)
             ruleSection(isDenied: row.isDenied)
+            if !relatedIDs.isEmpty {
+                relatedIDsSection(relatedIDs)
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .contain)
@@ -171,5 +180,27 @@ struct MenuBarAppHoverDetailView: View {
             RoundedRectangle(cornerRadius: DesignTokens.Radius.sm, style: .continuous)
                 .fill(theme.elevatedSurface)
         )
+    }
+
+    // MARK: - Related IDs
+
+    private func relatedIDsSection(_ ids: [String]) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text("Related App IDs")
+                .font(.appCaptionEmphasized)
+                .foregroundStyle(theme.textSecondary)
+
+            ForEach(ids, id: \.self) { id in
+                Text(id)
+                    .font(.appMicro)
+                    .foregroundStyle(theme.textTertiary)
+                    .lineLimit(1)
+                    .truncationMode(.middle)
+                    .textSelection(.enabled)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("netpause.app.hover.relatedIDs.\(app.id)")
     }
 }

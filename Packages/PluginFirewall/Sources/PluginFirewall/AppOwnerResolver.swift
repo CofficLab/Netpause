@@ -11,14 +11,20 @@ import ProviderAppSettings
 /// 线程/actor：`@MainActor`（NSWorkspace 与通知回调都在主线程）。
 @MainActor
 final class AppOwnerResolver {
-    static let shared = AppOwnerResolver()
+    static let shared = AppOwnerResolver(registry: .shared)
 
+    private let registry: AppMembershipRegistry?
     private var owners: [String]
     private var cache: [String: String] = [:]
     private var tokens: [NSObjectProtocol] = []
 
-    init(owners: [String]? = nil, observesWorkspace: Bool = true) {
+    init(
+        owners: [String]? = nil,
+        observesWorkspace: Bool = true,
+        registry: AppMembershipRegistry? = nil
+    ) {
         self.owners = owners ?? Self.runningOwners()
+        self.registry = registry
         guard observesWorkspace else { return }
 
         let center = NSWorkspace.shared.notificationCenter
@@ -38,6 +44,7 @@ final class AppOwnerResolver {
     func canonical(_ appId: String) -> String {
         if let cached = cache[appId] { return cached }
         let resolved = AppIdentity.owner(of: appId, among: owners)
+        registry?.record(rawId: appId, owner: resolved)
         cache[appId] = resolved
         return resolved
     }
