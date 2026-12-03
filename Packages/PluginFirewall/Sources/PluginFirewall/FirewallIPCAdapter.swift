@@ -154,6 +154,22 @@ protocol FirewallIPCServing: AnyObject {
     func pushRuleChange(appId: String, allowed: Bool)
 }
 
+/// App 侧关联 Extension 时按优先级尝试的 Mach service 名。
+///
+/// 扩展端点名携带构建号（`...Extension.<build>`），App 更新后新扩展的端点
+/// 与仍在运行的旧扩展不同；保留上次成功关联的名字，升级窗口内仍能连上
+/// 旧扩展，避免替换完成前规则完全失效。
+enum FirewallMachServiceNames {
+    static let lastKnownDefaultsKey = "Netpause.Firewall.LastKnownMachServiceName"
+
+    static func candidates(current: String, lastKnown: String?) -> [String] {
+        guard let lastKnown, !lastKnown.isEmpty, lastKnown != current else {
+            return [current]
+        }
+        return [current, lastKnown]
+    }
+}
+
 /// 生产 IPC 适配器：App 客户端角色（迁移自旧 `IPCConnection` 的
 /// `register(withExtension:delegate:)` / `extensionMachServiceName(from:)`）。
 ///
@@ -162,14 +178,16 @@ protocol FirewallIPCServing: AnyObject {
 final class NSXPCFirewallIPCAdapter: FirewallIPCServing {
     /// 系统扩展 Bundle；nil 表示宿主环境无扩展（非 App 宿主降级运行）。
     private let extensionBundle: Bundle?
+    private let defaults: UserDefaults
     private var connection: NSXPCConnection?
     private let registry = IPCConnectionRegistry()
     private let logger = Logger(subsystem: "com.yueyi.Netpause.PluginFirewall", category: "ipc")
     weak var exportedAppCommunication: (any AppCommunication)?
     var connectionLossHandler: (@MainActor () -> Void)?
 
-    init(extensionBundle: Bundle?) {
+    init(extensionBundle: Bundle?, defaults: UserDefaults = .standard) {
         self.extensionBundle = extensionBundle
+        self.defaults = defaults
     }
 
     // MARK: - 提取 Mach service 名（旧 extensionMachServiceName）
@@ -187,7 +205,7 @@ final class NSXPCFirewallIPCAdapter: FirewallIPCServing {
     func register() async -> Bool {
         unregister()
 
-        guard let delegate = exportedAppCommunication else {
+        guard exportedAppCommunication != nil else {
             logger.error("IPC register: exportedAppCommunication 为空")
             return false
         }
@@ -198,7 +216,25 @@ final class NSXPCFirewallIPCAdapter: FirewallIPCServing {
             return false
         }
 
-        let machServiceName = extensionMachServiceName(from: extensionBundle)
+        let currentName = extensionMachServiceName(from: extensionBundle)
+        let candidates = FirewallMachServiceNames.candidates(
+            current: currentName,
+            lastKnown: defaults.string(forKey: FirewallMachServiceNames.lastKnownDefaultsKey)
+        )
+
+        for machServiceName in candidates {
+            if await connect(machServiceName: machServiceName) {
+                defaults.set(machServiceName, forKey: FirewallMachServiceNames.lastKnownDefaultsKey)
+                return true
+            }
+        }
+        return false
+    }
+
+    /// 与指定端点建立关联；失败时清理本次创建的全部状态。
+    private func connect(machServiceName: String) async -> Bool {
+        guard let delegate = exportedAppCommunication else { return false }
+
         let newConnection = NSXPCConnection(machServiceName: machServiceName, options: [])
 
         // 导出的对象是 AppCommunication（插件实现的 promptUser 决策入口）。

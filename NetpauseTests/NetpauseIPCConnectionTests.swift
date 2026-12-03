@@ -51,6 +51,50 @@ final class NetpauseIPCConnectionTests: XCTestCase {
 
         XCTAssertNil(ipc.currentConnection)
     }
+
+    // MARK: - Listener 退避重建
+
+    /// 端点尚未接受连接时（绑定失败后 resume 不报错），退避重试会重建 listener。
+    func testListenerRetryRecreatesListenerWhileNotConnected() {
+        let ipc = IPCConnection()
+        ipc.startListener(machServiceName: "Y6HZ9JJYV6.com.yueyi.Netpause.tests.listener")
+        defer { ipc.cancelListenerRetries() }
+        XCTAssertEqual(ipc.listenerStartCount, 1)
+
+        ipc.retryListenerIfNeeded()
+
+        XCTAssertEqual(ipc.listenerStartCount, 2)
+    }
+
+    /// 已有连接时不重建 listener。
+    func testListenerRetryIsSkippedWhenConnected() {
+        let ipc = IPCConnection()
+        let name = "Y6HZ9JJYV6.com.yueyi.Netpause.tests.listener"
+        ipc.startListener(machServiceName: name)
+        defer { ipc.cancelListenerRetries() }
+
+        ipc.currentConnection = NSXPCConnection(machServiceName: name)
+        ipc.retryListenerIfNeeded()
+
+        XCTAssertEqual(ipc.listenerStartCount, 1)
+    }
+
+    /// 连接被接受过之后，App 断连不应触发 listener 重建（监听本身是好的）。
+    func testListenerRetryStopsAfterAnyConnectionWasAccepted() {
+        let ipc = IPCConnection()
+        let name = "Y6HZ9JJYV6.com.yueyi.Netpause.tests.listener"
+        ipc.startListener(machServiceName: name)
+        defer { ipc.cancelListenerRetries() }
+
+        let listener = NSXPCListener(machServiceName: name)
+        let accepted = NSXPCConnection(machServiceName: name)
+        XCTAssertTrue(ipc.listener(listener, shouldAcceptNewConnection: accepted))
+
+        ipc.currentConnection = nil
+        ipc.retryListenerIfNeeded()
+
+        XCTAssertEqual(ipc.listenerStartCount, 1)
+    }
 }
 
 /// AppCommunication 契约的空实现（守卫路径不触达回调）。

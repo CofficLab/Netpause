@@ -65,6 +65,23 @@ final class FirewallSystemUpgradeTests: XCTestCase {
         XCTAssertFalse(system.filterEnabled, "替换扩展前必须先停用过滤器")
     }
 
+    /// 替换扩展前必须主动断开 IPC：App 连接持有 Mach service 端点，
+    /// 换扩展期间不断开会让新扩展 listener 绑定失败且无法恢复。
+    func testUpgradeReleasesIPCBeforeActivating() async throws {
+        let (controller, system, ipc) = makeController()
+        system.filterEnabled = true
+        await controller.refresh()
+        XCTAssertTrue(controller.snapshot.isIPCConnected)
+
+        controller.systemExtensionProperties([newerProperty()])
+        try await waitUntil {
+            system.disableCount == 1 && system.submittedRequests.last == .activate
+        }
+
+        XCTAssertEqual(ipc.unregisterCount, 1, "替换扩展前必须断开旧 IPC 关联")
+        XCTAssertFalse(controller.snapshot.isIPCConnected)
+    }
+
     func testUpgradeResumesFilterAndRebuildsIPCOnActivation() async throws {
         let (controller, system, ipc) = makeController()
         system.filterEnabled = true
