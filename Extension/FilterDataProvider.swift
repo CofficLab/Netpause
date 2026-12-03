@@ -103,6 +103,9 @@ class FilterDataProvider: NEFilterDataProvider, @unchecked Sendable {
      */
     override func startFilter(completionHandler: @escaping (Error?) -> Void) {
         ipc.log("🚀 startFilter")
+        // 新会话给监听一次重新绑定的机会：上次绑定失败且重试已用尽时，
+        // 会话重启是最后一个自愈窗口。
+        IPCConnection.shared.retryListenerIfNeeded()
         startTrafficReporting()
 
         // 规则变更推送只在会话期间生效；App 未注册时单例仍在，
@@ -184,6 +187,7 @@ class FilterDataProvider: NEFilterDataProvider, @unchecked Sendable {
     override func stopFilter(with reason: NEProviderStopReason, completionHandler: @escaping () -> Void) {
         ipc.log("🤚 stopFilter with reason -> \(reason)")
         IPCConnection.shared.ruleUpdateHandler = nil
+        IPCConnection.shared.cancelListenerRetries()
         trackedFlows.removeAll()
         stopTrafficReporting()
 

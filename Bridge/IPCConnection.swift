@@ -9,16 +9,44 @@ import Network
 import NetworkExtension
 
 /// The IPCConnection class is used by both the app and the system extension to communicate with each other
-class IPCConnection: NSObject {
+class IPCConnection: NSObject, @unchecked Sendable {
     private static let logPrefix = "🤝 IPCConnection | "
     var listener: NSXPCListener?
     var currentConnection: NSXPCConnection?
     weak var delegate: AppCommunication?
-    
+
     nonisolated(unsafe) static let shared = IPCConnection()
 
     /// App 推送的规则变更（由 FilterDataProvider 在 startFilter 时接管）。
     nonisolated(unsafe) var ruleUpdateHandler: (@Sendable (String, Bool) -> Void)?
+
+    /// 首次连接被接受前，listener 绑定失败（端点仍被旧任务占用，`resume()`
+    /// 不回报错误）时按退避重建的间隔；用尽后放弃，避免无限刷日志。
+    private static let listenerRetryDelays: [TimeInterval] = [0.5, 1, 2, 4, 8, 8, 8, 8, 8, 8]
+
+    /// 已创建 listener 的次数（测试据此断言退避重建策略）。
+    private(set) var listenerStartCount = 0
+
+    private var listenerMachServiceName: String?
+    private var listenerRetryWorkItem: DispatchWorkItem?
+
+    private let listenerStateLock = NSLock()
+    private var acceptedConnectionFlag = false
+
+    /// 是否已有 App 连接被接受；一旦为 true 就不再重建 listener，
+    /// 避免把 App 断连误当成「监听未注册成功」反复重建。
+    private var hasAcceptedConnection: Bool {
+        get {
+            listenerStateLock.lock()
+            defer { listenerStateLock.unlock() }
+            return acceptedConnectionFlag
+        }
+        set {
+            listenerStateLock.lock()
+            acceptedConnectionFlag = newValue
+            listenerStateLock.unlock()
+        }
+    }
     
     /**
         The NetworkExtension framework registers a Mach service with the name in the system extension's NEMachServiceName Info.plist key.
@@ -35,13 +63,82 @@ class IPCConnection: NSObject {
     }
 
     func startListener() {
-        let machServiceName = extensionMachServiceName(from: Bundle.main)
+        startListener(machServiceName: extensionMachServiceName(from: Bundle.main))
+    }
+
+    func startListener(machServiceName: String) {
+        listenerMachServiceName = machServiceName
+        listenerStartCount = 0
+        hasAcceptedConnection = false
+        activateListener(machServiceName: machServiceName)
+        scheduleListenerRetry(attempt: 0)
+    }
+
+    /// 端点尚未被本进程接受连接时重建 listener；供退避重试与测试调用。
+    ///
+    /// `startFilter` 可能不在主线程调用，而重试链在主队列上读写状态，
+    /// 不在主线程时切回主队列执行，避免与退避链竞争。
+    func retryListenerIfNeeded() {
+        if Thread.isMainThread {
+            performListenerRetryIfNeeded()
+        } else {
+            DispatchQueue.main.async { [weak self] in
+                self?.performListenerRetryIfNeeded()
+            }
+        }
+    }
+
+    /// 停止退避重建（过滤器停止、扩展即将退出时调用）。
+    func cancelListenerRetries() {
+        if Thread.isMainThread {
+            cancelListenerRetriesNow()
+        } else {
+            DispatchQueue.main.async { [weak self] in
+                self?.cancelListenerRetriesNow()
+            }
+        }
+    }
+
+    private func cancelListenerRetriesNow() {
+        listenerRetryWorkItem?.cancel()
+        listenerRetryWorkItem = nil
+    }
+
+    private func performListenerRetryIfNeeded() {
+        guard shouldRetryListener, let machServiceName = listenerMachServiceName else { return }
+        activateListener(machServiceName: machServiceName)
+    }
+
+    private var shouldRetryListener: Bool {
+        currentConnection == nil && !hasAcceptedConnection && listenerMachServiceName != nil
+    }
+
+    private func activateListener(machServiceName: String) {
         os_log("\(Self.logPrefix)🚀 Starting XPC listener for mach service \(machServiceName)")
+        listenerStartCount += 1
 
         let newListener = NSXPCListener(machServiceName: machServiceName)
         newListener.delegate = self
         newListener.resume()
         listener = newListener
+    }
+
+    private func scheduleListenerRetry(attempt: Int) {
+        guard attempt < Self.listenerRetryDelays.count else {
+            os_log("\(Self.logPrefix)⚠️ XPC listener 多次未能接受连接，停止重试")
+            return
+        }
+
+        let work = DispatchWorkItem { [weak self] in
+            guard let self else { return }
+            self.listenerRetryWorkItem = nil
+            guard self.shouldRetryListener else { return }
+            self.retryListenerIfNeeded()
+            self.scheduleListenerRetry(attempt: attempt + 1)
+        }
+        listenerRetryWorkItem?.cancel()
+        listenerRetryWorkItem = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + Self.listenerRetryDelays[attempt], execute: work)
     }
 
     /// This method is called by the app to register with the provider running in the system extension.
@@ -147,6 +244,10 @@ extension IPCConnection: NSXPCListenerDelegate {
     // MARK: NSXPCListenerDelegate
 
     func listener(_ listener: NSXPCListener, shouldAcceptNewConnection newConnection: NSXPCConnection) -> Bool {
+        // 已有连接被接受：监听注册成功，停止退避重建。
+        hasAcceptedConnection = true
+        cancelListenerRetries()
+
         log("IPCConnection.shouldAcceptNewConnection")
         // The exported object is this IPCConnection instance.
         newConnection.exportedInterface = NSXPCInterface(with: ProviderCommunication.self)

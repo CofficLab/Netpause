@@ -236,13 +236,28 @@ final class FirewallController: FirewallProviding, SystemExtensionRequestHandlin
                 return
             }
             pendingFilterResume = true
-            // 旧扩展退出并释放 NEMachServiceName 需要一点时间；立刻激活
+            releaseIPCForExtensionReplacement()
+            // 旧扩展退出并释放 Mach service 端点需要一点时间；立刻激活
             // 会让新扩展的 listener 注册失败（Operation not permitted），
             // 且之后不会再重试，表现为 App 永远连不上扩展。
             try? await Task.sleep(for: .seconds(1.5))
+        } else {
+            releaseIPCForExtensionReplacement()
         }
 
         system.submitSystemExtensionRequest(.activate)
+    }
+
+    /// 替换扩展前主动放下 IPC 关联。
+    ///
+    /// App 连接会持有扩展的 Mach service 端点；替换期间端点归还 launchd
+    /// 的时机与新扩展 listener 绑定相互竞争，App 侧不断开时新扩展可能
+    /// 绑定失败且永不恢复（静默 fail-open）。断连后由激活完成流程重建。
+    private func releaseIPCForExtensionReplacement() {
+        ipcRecoveryTask?.cancel()
+        ipcRecoveryTask = nil
+        ipc.unregister()
+        setIPCConnected(false)
     }
 
     func installFilter() async throws {
@@ -322,6 +337,10 @@ final class FirewallController: FirewallProviding, SystemExtensionRequestHandlin
     /// 切换后该要求不再匹配已安装扩展，系统会拒绝启动扩展（表现为
     /// 「运行中」却收不到任何流量）。删除重建让系统按当前签名重新推导。
     func repairFilter() async throws {
+        // 重建配置会替换扩展会话：先放下旧关联，避免旧连接在端点重建期间
+        // 继续占用 Mach service。
+        releaseIPCForExtensionReplacement()
+
         do {
             try await system.removeFilterConfiguration()
         } catch {

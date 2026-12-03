@@ -146,7 +146,12 @@ final class NSXPCAdapterWithBundleTests: XCTestCase {
             return XCTFail("无法构造测试用扩展 bundle")
         }
 
-        let adapter = NSXPCFirewallIPCAdapter(extensionBundle: bundle)
+        // 用独立的 defaults 域隔离「上次成功端点」记忆，避免测试互相影响。
+        let suiteName = "NetpauseTests.IPC.\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: suiteName)!
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+
+        let adapter = NSXPCFirewallIPCAdapter(extensionBundle: bundle, defaults: defaults)
         // exportedAppCommunication 是弱引用，必须由测试持有强引用。
         let communication = StubAppCommunication()
         adapter.exportedAppCommunication = communication
@@ -160,6 +165,35 @@ final class NSXPCAdapterWithBundleTests: XCTestCase {
 
         // 失败后连接已清理，重复注销是安全的。
         adapter.unregister()
+    }
+}
+
+/// 端点名候选：新端点优先，旧端点兜底。
+final class FirewallMachServiceNamesTests: XCTestCase {
+
+    func testCandidatesPreferCurrentNameOnlyWithoutLastKnown() {
+        XCTAssertEqual(
+            FirewallMachServiceNames.candidates(current: "ext.142", lastKnown: nil),
+            ["ext.142"]
+        )
+    }
+
+    func testCandidatesFallBackToLastKnownName() {
+        XCTAssertEqual(
+            FirewallMachServiceNames.candidates(current: "ext.142", lastKnown: "ext.141"),
+            ["ext.142", "ext.141"]
+        )
+    }
+
+    func testCandidatesDeduplicateSameName() {
+        XCTAssertEqual(
+            FirewallMachServiceNames.candidates(current: "ext.142", lastKnown: "ext.142"),
+            ["ext.142"]
+        )
+        XCTAssertEqual(
+            FirewallMachServiceNames.candidates(current: "ext.142", lastKnown: ""),
+            ["ext.142"]
+        )
     }
 }
 

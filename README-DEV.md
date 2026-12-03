@@ -4,7 +4,7 @@
 
 - 确保已卸载应用目录中的软件
 - 在运行前，有脚本将构建后的 APP 移动到 Application 目录下，这个脚本配置在了 Xcode 的构建流程中
-- 如需升级版本，既要修改 APP 的版本，又要修改扩展的版本
+- 升级版本只需修改 `Netpause.xcodeproj/project.xcproj` 里 App 与 Extension 的 `CURRENT_PROJECT_VERSION`（构建号，两个 target 保持一致）；`CFBundleVersion` 与扩展的 `NEMachServiceName` 都引用该设置。构建号必须随每次上传递增——扩展端点名携带构建号，同名端点会被旧扩展任务占用，导致新扩展监听注册失败（App 永久显示「扩展连接中断」），且只能重启系统恢复。`MARKETING_VERSION` 由 CI 按语义化版本自动递增。
 
 ## 问题
 
