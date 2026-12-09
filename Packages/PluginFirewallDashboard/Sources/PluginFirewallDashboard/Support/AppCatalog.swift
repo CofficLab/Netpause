@@ -56,18 +56,25 @@ final class AppCatalog: AppResolving {
         rebuildRunningApplications()
 
         let center = NSWorkspace.shared.notificationCenter
-        for name in [
-            NSWorkspace.didLaunchApplicationNotification,
-            NSWorkspace.didTerminateApplicationNotification,
-        ] {
-            center.addObserver(
-                forName: name,
-                object: nil,
-                queue: .main
-            ) { [weak self] _ in
-                MainActor.assumeIsolated {
-                    self?.invalidateRunningApplications()
-                }
+        center.addObserver(
+            forName: NSWorkspace.didLaunchApplicationNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] note in
+            // 启动可能是升级后的新版本，丢弃旧图标以便重新读取。
+            let launched = note.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication
+            let bundleID = launched?.bundleIdentifier
+            MainActor.assumeIsolated {
+                self?.invalidateRunningApplications(refreshingIconFor: bundleID)
+            }
+        }
+        center.addObserver(
+            forName: NSWorkspace.didTerminateApplicationNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            MainActor.assumeIsolated {
+                self?.invalidateRunningApplications()
             }
         }
     }
@@ -104,11 +111,12 @@ final class AppCatalog: AppResolving {
         AppIdentity.owner(of: id, among: runningByID.keys)
     }
 
-    /// 运行中应用的图标；无图标或未运行返回 nil（由调用方回退默认图标）。
+    /// 应用图标：优先取运行中进程，未运行时回退到已安装 bundle 的图标，
+    /// 因此应用退出后仍能显示真实图标；一次解析后进入缓存。
     func icon(for id: String) -> NSImage? {
         if let icon = iconsByID[id] { return icon }
         if missingIconIDs.contains(id) { return nil }
-        guard let running = runningApplication(for: id), let icon = running.icon else {
+        guard let icon = runningApplication(for: id)?.icon ?? Self.installedIcon(for: id) else {
             missingIconIDs.insert(id)
             return nil
         }
@@ -132,13 +140,24 @@ final class AppCatalog: AppResolving {
 
     // MARK: - 失效
 
-    private func invalidateRunningApplications() {
+    /// 应用启停后重建运行态；已解析的图标保留，只有刚启动的应用需要重新读取。
+    private func invalidateRunningApplications(refreshingIconFor bundleID: String? = nil) {
         rebuildRunningApplications()
         appsByID.removeAll(keepingCapacity: true)
-        iconsByID.removeAll(keepingCapacity: true)
         missingIconIDs.removeAll(keepingCapacity: true)
+        if let bundleID {
+            iconsByID[bundleID] = nil
+        }
         revision += 1
         changeContinuations.values.forEach { $0.yield() }
+    }
+
+    /// 已安装应用的图标，从 bundle 读取；应用未运行时唯一来源。
+    private static func installedIcon(for id: String) -> NSImage? {
+        guard let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: id) else {
+            return nil
+        }
+        return NSWorkspace.shared.icon(forFile: url.path)
     }
 
     private func rebuildRunningApplications() {
