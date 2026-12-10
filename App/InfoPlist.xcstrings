@@ -1,257 +1,473 @@
 {
-  "sourceLanguage" : "en",
-  "strings" : {
-    "CFBundleName" : {
-      "comment" : "Bundle name",
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Netpause"
+  "sourceLanguage": "en",
+  "strings": {
+    "CFBundleName": {
+      "comment": "Bundle name",
+      "extractionState": "extracted_with_value",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Netpause"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Netpause"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Netpause"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Netpause"
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Netpause"
           }
         },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Netpause"
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Netpause"
           }
         },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Netpause"
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Netpause"
           }
         },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Netpause"
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Netpause"
           }
         },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Netpause"
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Netpause"
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Netpause"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Netpause"
           }
         },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Netpause"
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Netpause"
           }
         },
-        "zh-HK" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Netpause"
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Netpause"
           }
         },
-        "zh-TW" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Netpause"
+        "zh-TW": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Netpause"
           }
         },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Netpause"
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Netpause"
           }
         },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Netpause"
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Netpause"
           }
         },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Netpause"
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Netpause"
           }
         },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Netpause"
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Netpause"
           }
         },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Netpause"
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Netpause"
           }
         },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Netpause"
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Netpause"
           }
         },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Netpause"
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Netpause"
           }
         },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Netpause"
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Netpause"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Netpause"
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Netpause"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Netpause"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Netpause"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Netpause"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Netpause"
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Netpause"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Netpause"
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Netpause"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Netpause"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Netpause"
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Netpause"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Netpause"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Netpause"
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Netpause"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Netpause"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Netpause"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Netpause"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Netpause"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Netpause"
           }
         }
       }
     },
-    "NSSystemExtensionUsageDescription" : {
-      "comment" : "Privacy - System Extension Usage Description",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Install a system extension to enable network monitoring."
+    "NSSystemExtensionUsageDescription": {
+      "comment": "Privacy - System Extension Usage Description",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Install a system extension to enable network monitoring."
           }
         },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "安装系统扩展以启用网络监控功能。"
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "安装系统扩展以启用网络监控功能。"
           }
         },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "安裝系統擴展以啓用網絡監控功能。"
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "安裝系統擴展以啓用網絡監控功能。"
           }
         },
-        "zh-HK" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "安裝系統擴展以啓用網絡監控功能。"
+        "zh-HK": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "安裝系統擴展以啓用網絡監控功能。"
           }
         },
-        "zh-TW" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "安裝系統擴展以啟用網絡監控功能。"
+        "zh-TW": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "安裝系統擴展以啟用網絡監控功能。"
           }
         },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ネットワーク監視を有効にするには、システム拡張をインストールしてください。"
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ネットワーク監視を有効にするには、システム拡張をインストールしてください。"
           }
         },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Instala una extensión del sistema para activar la monitorización de red."
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Instala una extensión del sistema para activar la monitorización de red."
           }
         },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Installiere eine Systemerweiterung, um die Netzwerküberwachung zu aktivieren."
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Installiere eine Systemerweiterung, um die Netzwerküberwachung zu aktivieren."
           }
         },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Installez une extension système pour activer la surveillance réseau."
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Installez une extension système pour activer la surveillance réseau."
           }
         },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Instale uma extensão do sistema para ativar o monitoramento de rede."
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Instale uma extensão do sistema para ativar o monitoramento de rede."
           }
         },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "네트워크 모니터링을 사용하려면 시스템 확장을 설치하세요."
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "네트워크 모니터링을 사용하려면 시스템 확장을 설치하세요."
           }
         },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Installa un'estensione di sistema per abilitare il monitoraggio della rete."
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Installa un'estensione di sistema per abilitare il monitoraggio della rete."
           }
         },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Установите системное расширение, чтобы включить мониторинг сети."
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Установите системное расширение, чтобы включить мониторинг сети."
           }
         },
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "قم بتثبيت ملحق النظام لتمكين مراقبة الشبكة."
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قم بتثبيت ملحق النظام لتمكين مراقبة الشبكة."
           }
         },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ağ izlemeyi etkinleştirmek için bir sistem uzantısı yükleyin."
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ağ izlemeyi etkinleştirmek için bir sistem uzantısı yükleyin."
           }
         },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Installeer een systeemextensie om netwerkmonitoring in te schakelen."
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Installeer een systeemextensie om netwerkmonitoring in te schakelen."
           }
         },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zainstaluj rozszerzenie systemu, aby umożliwić monitorowanie sieci."
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zainstaluj rozszerzenie systemu, aby umożliwić monitorowanie sieci."
           }
         },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cài đặt tiện ích mở rộng hệ thống để kích hoạt giám sát mạng."
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cài đặt tiện ích mở rộng hệ thống để kích hoạt giám sát mạng."
           }
         },
-        "th" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ติดตั้งส่วนขยายระบบเพื่อเปิดใช้งานการตรวจสอบเครือข่าย"
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ติดตั้งส่วนขยายระบบเพื่อเปิดใช้งานการตรวจสอบเครือข่าย"
           }
         },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Instal ekstensi sistem untuk mengaktifkan pemantauan jaringan."
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Instal ekstensi sistem untuk mengaktifkan pemantauan jaringan."
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Instala una extensión del sistema para activar la monitorización de red."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zainstaluj rozszerzenie systemu, aby umożliwić monitorowanie sieci."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Install a system extension to enable network monitoring."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Install a system extension to enable network monitoring."
+          }
+        },
+        "es-419": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Instala una extensión del sistema para activar la monitorización de red."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Install a system extension to enable network monitoring."
+          }
+        },
+        "fr-CA": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Installez une extension système pour activer la surveillance réseau."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Install a system extension to enable network monitoring."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Install a system extension to enable network monitoring."
+          }
+        },
+        "hr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Install a system extension to enable network monitoring."
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Install a system extension to enable network monitoring."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Instal ekstensi sistem untuk mengaktifkan pemantauan jaringan."
+          }
+        },
+        "nb": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Install a system extension to enable network monitoring."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Instale uma extensão do sistema para ativar o monitoramento de rede."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Installa un'estensione di sistema per abilitare il monitoraggio della rete."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zainstaluj rozszerzenie systemu, aby umożliwić monitorowanie sieci."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Install a system extension to enable network monitoring."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Установите системное расширение, чтобы включить мониторинг сети."
           }
         }
       }
     }
   },
-  "version" : "1.1"
+  "version": "1.1"
 }
