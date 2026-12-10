@@ -127,25 +127,25 @@
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "Extensión de red de Netpause"
+            "value": "Extensió de xarxa del Netpause"
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rozszerzenie sieci Netpause"
+            "value": "Síťové rozšíření Netpause"
           }
         },
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Netpause Network Extension"
+            "value": "Netpause-netværksudvidelse"
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Netpause Network Extension"
+            "value": "Επέκταση δικτύου Netpause"
           }
         },
         "es-419": {
@@ -157,7 +157,7 @@
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Netpause Network Extension"
+            "value": "Netpause-verkkolaajennus"
           }
         },
         "fr-CA": {
@@ -169,67 +169,67 @@
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "Netpause Network Extension"
+            "value": "הרחבת רשת של Netpause"
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Netpause Network Extension"
+            "value": "Netpause नेटवर्क एक्सटेंशन"
           }
         },
         "hr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Netpause Network Extension"
+            "value": "Netpause mrežno proširenje"
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Netpause Network Extension"
+            "value": "Netpause hálózati kiterjesztés"
           }
         },
         "ms": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ekstensi Jaringan Netpause"
+            "value": "Sambungan Rangkaian Netpause"
           }
         },
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Netpause Network Extension"
+            "value": "Netpause-nettverksutvidelse"
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Extensão de rede do Netpause"
+            "value": "Extensão de rede Netpause"
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Estensione di rete Netpause"
+            "value": "Extensia de rețea Netpause"
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rozszerzenie sieci Netpause"
+            "value": "Sieťové rozšírenie Netpause"
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Netpause Network Extension"
+            "value": "Netpause-nätverkstillägg"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Сетевое расширение Netpause"
+            "value": "Мережеве розширення Netpause"
           }
         }
       }
@@ -246,109 +246,109 @@
         },
         "ca": {
           "stringUnit": {
-            "state": "new",
+            "state": "translated",
             "value": "com.yueyi.TravelMode.Extension"
           }
         },
         "cs": {
           "stringUnit": {
-            "state": "new",
+            "state": "translated",
             "value": "com.yueyi.TravelMode.Extension"
           }
         },
         "da": {
           "stringUnit": {
-            "state": "new",
+            "state": "translated",
             "value": "com.yueyi.TravelMode.Extension"
           }
         },
         "el": {
           "stringUnit": {
-            "state": "new",
+            "state": "translated",
             "value": "com.yueyi.TravelMode.Extension"
           }
         },
         "es-419": {
           "stringUnit": {
-            "state": "new",
+            "state": "translated",
             "value": "com.yueyi.TravelMode.Extension"
           }
         },
         "fi": {
           "stringUnit": {
-            "state": "new",
+            "state": "translated",
             "value": "com.yueyi.TravelMode.Extension"
           }
         },
         "fr-CA": {
           "stringUnit": {
-            "state": "new",
+            "state": "translated",
             "value": "com.yueyi.TravelMode.Extension"
           }
         },
         "he": {
           "stringUnit": {
-            "state": "new",
+            "state": "translated",
             "value": "com.yueyi.TravelMode.Extension"
           }
         },
         "hi": {
           "stringUnit": {
-            "state": "new",
+            "state": "translated",
             "value": "com.yueyi.TravelMode.Extension"
           }
         },
         "hr": {
           "stringUnit": {
-            "state": "new",
+            "state": "translated",
             "value": "com.yueyi.TravelMode.Extension"
           }
         },
         "hu": {
           "stringUnit": {
-            "state": "new",
+            "state": "translated",
             "value": "com.yueyi.TravelMode.Extension"
           }
         },
         "ms": {
           "stringUnit": {
-            "state": "new",
+            "state": "translated",
             "value": "com.yueyi.TravelMode.Extension"
           }
         },
         "nb": {
           "stringUnit": {
-            "state": "new",
+            "state": "translated",
             "value": "com.yueyi.TravelMode.Extension"
           }
         },
         "pt-PT": {
           "stringUnit": {
-            "state": "new",
+            "state": "translated",
             "value": "com.yueyi.TravelMode.Extension"
           }
         },
         "ro": {
           "stringUnit": {
-            "state": "new",
+            "state": "translated",
             "value": "com.yueyi.TravelMode.Extension"
           }
         },
         "sk": {
           "stringUnit": {
-            "state": "new",
+            "state": "translated",
             "value": "com.yueyi.TravelMode.Extension"
           }
         },
         "sv": {
           "stringUnit": {
-            "state": "new",
+            "state": "translated",
             "value": "com.yueyi.TravelMode.Extension"
           }
         },
         "uk": {
           "stringUnit": {
-            "state": "new",
+            "state": "translated",
             "value": "com.yueyi.TravelMode.Extension"
           }
         },
@@ -481,109 +481,109 @@
         },
         "ca": {
           "stringUnit": {
-            "state": "new",
+            "state": "translated",
             "value": "Copyright © 2019 Apple Inc. All rights reserved."
           }
         },
         "cs": {
           "stringUnit": {
-            "state": "new",
+            "state": "translated",
             "value": "Copyright © 2019 Apple Inc. All rights reserved."
           }
         },
         "da": {
           "stringUnit": {
-            "state": "new",
+            "state": "translated",
             "value": "Copyright © 2019 Apple Inc. All rights reserved."
           }
         },
         "el": {
           "stringUnit": {
-            "state": "new",
+            "state": "translated",
             "value": "Copyright © 2019 Apple Inc. All rights reserved."
           }
         },
         "es-419": {
           "stringUnit": {
-            "state": "new",
+            "state": "translated",
             "value": "Copyright © 2019 Apple Inc. All rights reserved."
           }
         },
         "fi": {
           "stringUnit": {
-            "state": "new",
+            "state": "translated",
             "value": "Copyright © 2019 Apple Inc. All rights reserved."
           }
         },
         "fr-CA": {
           "stringUnit": {
-            "state": "new",
+            "state": "translated",
             "value": "Copyright © 2019 Apple Inc. All rights reserved."
           }
         },
         "he": {
           "stringUnit": {
-            "state": "new",
+            "state": "translated",
             "value": "Copyright © 2019 Apple Inc. All rights reserved."
           }
         },
         "hi": {
           "stringUnit": {
-            "state": "new",
+            "state": "translated",
             "value": "Copyright © 2019 Apple Inc. All rights reserved."
           }
         },
         "hr": {
           "stringUnit": {
-            "state": "new",
+            "state": "translated",
             "value": "Copyright © 2019 Apple Inc. All rights reserved."
           }
         },
         "hu": {
           "stringUnit": {
-            "state": "new",
+            "state": "translated",
             "value": "Copyright © 2019 Apple Inc. All rights reserved."
           }
         },
         "ms": {
           "stringUnit": {
-            "state": "new",
+            "state": "translated",
             "value": "Copyright © 2019 Apple Inc. All rights reserved."
           }
         },
         "nb": {
           "stringUnit": {
-            "state": "new",
+            "state": "translated",
             "value": "Copyright © 2019 Apple Inc. All rights reserved."
           }
         },
         "pt-PT": {
           "stringUnit": {
-            "state": "new",
+            "state": "translated",
             "value": "Copyright © 2019 Apple Inc. All rights reserved."
           }
         },
         "ro": {
           "stringUnit": {
-            "state": "new",
+            "state": "translated",
             "value": "Copyright © 2019 Apple Inc. All rights reserved."
           }
         },
         "sk": {
           "stringUnit": {
-            "state": "new",
+            "state": "translated",
             "value": "Copyright © 2019 Apple Inc. All rights reserved."
           }
         },
         "sv": {
           "stringUnit": {
-            "state": "new",
+            "state": "translated",
             "value": "Copyright © 2019 Apple Inc. All rights reserved."
           }
         },
         "uk": {
           "stringUnit": {
-            "state": "new",
+            "state": "translated",
             "value": "Copyright © 2019 Apple Inc. All rights reserved."
           }
         },
@@ -830,109 +830,109 @@
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "Esta extensión funciona con la app Netpause para controlar el acceso de las apps a la red."
+            "value": "Aquesta extensió funciona amb l'app Netpause per controlar l'accés a la xarxa de les apps."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "To rozszerzenie współpracuje z aplikacją Netpause w celu kontrolowania dostępu aplikacji do sieci."
+            "value": "Toto rozšíření spolupracuje s aplikací Netpause a řídí síťový přístup aplikací."
           }
         },
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "This extension works with the Netpause app to control app network access."
+            "value": "Denne udvidelse arbejder sammen med Netpause-appen om at styre appes netværksadgang."
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "This extension works with the Netpause app to control app network access."
+            "value": "Αυτή η επέκταση συνεργάζεται με την εφαρμογή Netpause για τον έλεγχο της πρόσβασης δικτύου των εφαρμογών."
           }
         },
         "es-419": {
           "stringUnit": {
             "state": "translated",
-            "value": "Esta extensión funciona con la app Netpause para controlar el acceso de las apps a la red."
+            "value": "Esta extensión funciona con la app Netpause para controlar el acceso a la red de las apps."
           }
         },
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "This extension works with the Netpause app to control app network access."
+            "value": "Tämä laajennus toimii Netpause-sovelluksen kanssa ja hallitsee sovellusten verkkoyhteyksiä."
           }
         },
         "fr-CA": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cette extension fonctionne avec l’app Netpause pour contrôler l’accès réseau des apps."
+            "value": "Cette extension fonctionne avec l'app Netpause pour contrôler l'accès réseau des apps."
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "This extension works with the Netpause app to control app network access."
+            "value": "הרחבה זו פועלת עם יישום Netpause כדי לשלוט בגישת הרשת של יישומים."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "This extension works with the Netpause app to control app network access."
+            "value": "यह एक्सटेंशन ऐप्स के नेटवर्क एक्सेस को नियंत्रित करने के लिए Netpause ऐप के साथ काम करता है।"
           }
         },
         "hr": {
           "stringUnit": {
             "state": "translated",
-            "value": "This extension works with the Netpause app to control app network access."
+            "value": "Ovo proširenje radi s aplikacijom Netpause za upravljanje mrežnim pristupom aplikacija."
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "This extension works with the Netpause app to control app network access."
+            "value": "Ez a kiterjesztés a Netpause alkalmazással együttműködve szabályozza az alkalmazások hálózati hozzáférését."
           }
         },
         "ms": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ekstensi ini berfungsi dengan aplikasi Netpause untuk mengontrol akses jaringan aplikasi."
+            "value": "Sambungan ini berfungsi bersama app Netpause untuk mengawal akses rangkaian app."
           }
         },
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "This extension works with the Netpause app to control app network access."
+            "value": "Denne utvidelsen samarbeider med Netpause-appen for å kontrollere appers nettverkstilgang."
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Esta extensão funciona com o app Netpause para controlar o acesso dos apps à rede."
+            "value": "Esta extensão funciona com a aplicação Netpause para controlar o acesso à rede das aplicações."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Questa estensione funziona con l'app Netpause per controllare l'accesso alla rete dell'app."
+            "value": "Această extensie funcționează cu aplicația Netpause pentru a controla accesul la rețea al aplicațiilor."
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "To rozszerzenie współpracuje z aplikacją Netpause w celu kontrolowania dostępu aplikacji do sieci."
+            "value": "Toto rozšírenie spolupracuje s aplikáciou Netpause a riadi sieťový prístup aplikácií."
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "This extension works with the Netpause app to control app network access."
+            "value": "Det här tillägget samarbetar med Netpause-appen för att styra appars nätverksåtkomst."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Это расширение работает с приложением Netpause для управления доступом приложений к сети."
+            "value": "Це розширення працює з застосунком Netpause, керуючи доступом застосунків до мережі."
           }
         }
       }

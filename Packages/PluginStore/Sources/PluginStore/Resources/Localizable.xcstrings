@@ -126,25 +126,25 @@
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "Apps que puedes bloquear"
+            "value": "Apps que pots bloquejar"
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aplikacje, które możesz zablokować"
+            "value": "Aplikace, které můžete blokovat"
           }
         },
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Apps you can block"
+            "value": "Apps, du kan blokere"
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Apps you can block"
+            "value": "Εφαρμογές που μπορείτε να αποκλείσετε"
           }
         },
         "es-419": {
@@ -156,7 +156,7 @@
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Apps you can block"
+            "value": "Sovellukset, jotka voit estää"
           }
         },
         "fr-CA": {
@@ -168,67 +168,67 @@
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "Apps you can block"
+            "value": "יישומים שאפשר לחסום"
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Apps you can block"
+            "value": "वे ऐप जिन्हें आप ब्लॉक कर सकते हैं"
           }
         },
         "hr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Apps you can block"
+            "value": "Aplikacije koje možete blokirati"
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Apps you can block"
+            "value": "Blokkolható alkalmazások"
           }
         },
         "ms": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aplikasi yang dapat Anda blokir"
+            "value": "App yang boleh anda sekat"
           }
         },
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Apps you can block"
+            "value": "Apper du kan blokkere"
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Apps que você pode bloquear"
+            "value": "Aplicações que pode bloquear"
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "App che puoi bloccare"
+            "value": "Aplicații pe care le poți bloca"
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aplikacje, które możesz zablokować"
+            "value": "Aplikácie, ktoré môžete blokovať"
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Apps you can block"
+            "value": "Appar du kan blockera"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Приложения, которые вы можете заблокировать"
+            "value": "Застосунки, які можна заблокувати"
           }
         }
       }
@@ -358,25 +358,25 @@
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "Control de red por app"
+            "value": "Control de xarxa per app"
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kontrola sieci z poziomu aplikacji"
+            "value": "Řízení sítě pro jednotlivé aplikace"
           }
         },
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Per-app network control"
+            "value": "Netværkskontrol pr. app"
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Per-app network control"
+            "value": "Έλεγχος δικτύου ανά εφαρμογή"
           }
         },
         "es-419": {
@@ -388,7 +388,7 @@
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Per-app network control"
+            "value": "Sovelluskohtainen verkkohallinta"
           }
         },
         "fr-CA": {
@@ -400,67 +400,67 @@
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "Per-app network control"
+            "value": "שליטת רשת לפי יישום"
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Per-app network control"
+            "value": "प्रति-ऐप नेटवर्क नियंत्रण"
           }
         },
         "hr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Per-app network control"
+            "value": "Mrežna kontrola po aplikaciji"
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Per-app network control"
+            "value": "Alkalmazásonkénti hálózatvezérlés"
           }
         },
         "ms": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kontrol jaringan per aplikasi"
+            "value": "Kawalan rangkaian setiap app"
           }
         },
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Per-app network control"
+            "value": "Nettverkskontroll per app"
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Controle de rede por app"
+            "value": "Controlo de rede por aplicação"
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Controllo di rete per app"
+            "value": "Control de rețea per aplicație"
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kontrola sieci z poziomu aplikacji"
+            "value": "Správa siete podľa aplikácie"
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Per-app network control"
+            "value": "Nätverkskontroll per app"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Управление сетью для каждого приложения"
+            "value": "Керування мережею для кожного застосунку"
           }
         }
       }
@@ -590,25 +590,25 @@
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tienda"
+            "value": "Botiga"
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sklep"
+            "value": "Obchod"
           }
         },
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Store"
+            "value": "Butik"
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Store"
+            "value": "Κατάστημα"
           }
         },
         "es-419": {
@@ -620,7 +620,7 @@
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Store"
+            "value": "Kauppa"
           }
         },
         "fr-CA": {
@@ -632,37 +632,37 @@
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "Store"
+            "value": "חנות"
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Store"
+            "value": "स्टोर"
           }
         },
         "hr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Store"
+            "value": "Trgovina"
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Store"
+            "value": "Áruház"
           }
         },
         "ms": {
           "stringUnit": {
             "state": "translated",
-            "value": "Toko"
+            "value": "Kedai"
           }
         },
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Store"
+            "value": "Butikk"
           }
         },
         "pt-PT": {
@@ -674,19 +674,19 @@
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Negozio"
+            "value": "Magazin"
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sklep"
+            "value": "Obchod"
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Store"
+            "value": "Butik"
           }
         },
         "uk": {
@@ -822,25 +822,25 @@
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tienda StoreKit: compras, restauración, suscripciones y copias de derechos"
+            "value": "Botiga StoreKit: compres, restauració, subscripcions i instantànies de drets"
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sklep StoreKit: zakupy, przywracanie, subskrypcje i migawki uprawnień"
+            "value": "Obchod StoreKit: nákupy, obnovení, předplatná a snímky oprávnění"
           }
         },
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "StoreKit store: purchases, restore, subscriptions, and entitlement snapshots"
+            "value": "StoreKit-butik: køb, gendannelse, abonnementer og rettighedsøjebliksbilleder"
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "StoreKit store: purchases, restore, subscriptions, and entitlement snapshots"
+            "value": "Κατάστημα StoreKit: αγορές, επαναφορά, συνδρομές και στιγμιότυπα δικαιωμάτων"
           }
         },
         "es-419": {
@@ -852,79 +852,79 @@
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "StoreKit store: purchases, restore, subscriptions, and entitlement snapshots"
+            "value": "StoreKit-kauppa: ostokset, palautus, tilaukset ja oikeuskoosteet"
           }
         },
         "fr-CA": {
           "stringUnit": {
             "state": "translated",
-            "value": "Boutique StoreKit : achats, restauration, abonnements et instantanés de droits"
+            "value": "Boutique StoreKit : achats, restauration, abonnements et instantanés des droits"
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "StoreKit store: purchases, restore, subscriptions, and entitlement snapshots"
+            "value": "חנות StoreKit: רכישות, שחזור, מינויים ותמונות מצב של הרשאות"
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "StoreKit store: purchases, restore, subscriptions, and entitlement snapshots"
+            "value": "StoreKit स्टोर: खरीदारी, पुनर्स्थापना, सदस्यताएँ और एंटाइटलमेंट स्नैपशॉट"
           }
         },
         "hr": {
           "stringUnit": {
             "state": "translated",
-            "value": "StoreKit store: purchases, restore, subscriptions, and entitlement snapshots"
+            "value": "StoreKit trgovina: kupnje, vraćanje, pretplate i snimke prava"
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "StoreKit store: purchases, restore, subscriptions, and entitlement snapshots"
+            "value": "StoreKit áruház: vásárlások, visszaállítás, előfizetések és jogosultság-pillanatképek"
           }
         },
         "ms": {
           "stringUnit": {
             "state": "translated",
-            "value": "Penyimpanan StoreKit: pembelian, pemulihan, langganan, dan snapshot hak"
+            "value": "Kedai StoreKit: pembelian, pemulihan, langganan dan syot layar kelayakan"
           }
         },
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "StoreKit store: purchases, restore, subscriptions, and entitlement snapshots"
+            "value": "StoreKit-butikk: kjøp, gjenoppretting, abonnementer og rettighetsøyeblikksbilder"
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Loja StoreKit: compras, restauração, assinaturas e instantâneos de direitos"
+            "value": "Loja StoreKit: compras, restauro, subscrições e instantâneos de direitos"
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Negozio StoreKit: acquisti, ripristino, abbonamenti e snapshot dei diritti"
+            "value": "Magazin StoreKit: achiziții, restaurare, abonamente și instantanee de drepturi"
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sklep StoreKit: zakupy, przywracanie, subskrypcje i migawki uprawnień"
+            "value": "Obchod StoreKit: nákupy, obnovenie, predplatné a snímky oprávnení"
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "StoreKit store: purchases, restore, subscriptions, and entitlement snapshots"
+            "value": "StoreKit-butik: köp, återställning, prenumerationer och rättighetsögonblicksbilder"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Магазин StoreKit: покупки, восстановление, подписки и снимки прав."
+            "value": "Магазин StoreKit: покупки, відновлення, підписки та знімки прав"
           }
         }
       }
@@ -1054,25 +1054,25 @@
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "Apoya el desarrollo continuo"
+            "value": "Dona suport al desenvolupament continu"
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wspieraj ciągły rozwój"
+            "value": "Podpořte další vývoj"
           }
         },
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Support ongoing development"
+            "value": "Støt den løbende udvikling"
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Support ongoing development"
+            "value": "Υποστηρίξτε τη συνεχή ανάπτυξη"
           }
         },
         "es-419": {
@@ -1084,7 +1084,7 @@
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Support ongoing development"
+            "value": "Tue jatkuvaa kehitystä"
           }
         },
         "fr-CA": {
@@ -1096,37 +1096,37 @@
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "Support ongoing development"
+            "value": "תמכו בפיתוח המתמשך"
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Support ongoing development"
+            "value": "निरंतर विकास का समर्थन करें"
           }
         },
         "hr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Support ongoing development"
+            "value": "Podrži daljnji razvoj"
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Support ongoing development"
+            "value": "Támogasd a folyamatos fejlesztést"
           }
         },
         "ms": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mendukung pembangunan yang sedang berlangsung"
+            "value": "Sokong pembangunan berterusan"
           }
         },
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Support ongoing development"
+            "value": "Støtt den videre utviklingen"
           }
         },
         "pt-PT": {
@@ -1138,25 +1138,25 @@
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Supportare lo sviluppo continuo"
+            "value": "Sprijină dezvoltarea continuă"
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wspieraj ciągły rozwój"
+            "value": "Podporte ďalší vývoj"
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Support ongoing development"
+            "value": "Stöd den fortsatta utvecklingen"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Поддержка постоянного развития"
+            "value": "Підтримайте подальший розвиток"
           }
         }
       }
@@ -1286,37 +1286,37 @@
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ilimitadas"
+            "value": "Il·limitat"
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nieograniczony"
+            "value": "Neomezeno"
           }
         },
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Unlimited"
+            "value": "Ubegrænset"
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Unlimited"
+            "value": "Απεριόριστο"
           }
         },
         "es-419": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ilimitadas"
+            "value": "Ilimitado"
           }
         },
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Unlimited"
+            "value": "Rajaton"
           }
         },
         "fr-CA": {
@@ -1328,37 +1328,37 @@
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "Unlimited"
+            "value": "ללא הגבלה"
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Unlimited"
+            "value": "असीमित"
           }
         },
         "hr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Unlimited"
+            "value": "Neograničeno"
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Unlimited"
+            "value": "Korlátlan"
           }
         },
         "ms": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tidak terbatas"
+            "value": "Tanpa Had"
           }
         },
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Unlimited"
+            "value": "Ubegrenset"
           }
         },
         "pt-PT": {
@@ -1370,25 +1370,25 @@
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Illimitato"
+            "value": "Nelimitat"
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nieograniczony"
+            "value": "Neobmedzene"
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Unlimited"
+            "value": "Obegränsat"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Безлимитный"
+            "value": "Без обмежень"
           }
         }
       }
@@ -1518,25 +1518,25 @@
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hasta %d"
+            "value": "Fins a %d"
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Do %d"
+            "value": "Až %d"
           }
         },
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Up to %d"
+            "value": "Op til %d"
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Up to %d"
+            "value": "Έως %d"
           }
         },
         "es-419": {
@@ -1548,49 +1548,49 @@
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Up to %d"
+            "value": "Jopa %d"
           }
         },
         "fr-CA": {
           "stringUnit": {
             "state": "translated",
-            "value": "Jusqu’à %d"
+            "value": "Jusqu'à %d"
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "Up to %d"
+            "value": "עד %d"
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Up to %d"
+            "value": "अधिकतम %d"
           }
         },
         "hr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Up to %d"
+            "value": "Do %d"
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Up to %d"
+            "value": "Legfeljebb %d"
           }
         },
         "ms": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hingga %d"
+            "value": "Sehingga %d"
           }
         },
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Up to %d"
+            "value": "Opptil %d"
           }
         },
         "pt-PT": {
@@ -1602,19 +1602,19 @@
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fino a %d"
+            "value": "Până la %d"
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Do %d"
+            "value": "Až %d"
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Up to %d"
+            "value": "Upp till %d"
           }
         },
         "uk": {

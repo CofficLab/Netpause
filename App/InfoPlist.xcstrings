@@ -139,13 +139,13 @@
         },
         "da": {
           "stringUnit": {
-            "state": "new",
+            "state": "translated",
             "value": "Netpause"
           }
         },
         "el": {
           "stringUnit": {
-            "state": "new",
+            "state": "translated",
             "value": "Netpause"
           }
         },
@@ -157,7 +157,7 @@
         },
         "fi": {
           "stringUnit": {
-            "state": "new",
+            "state": "translated",
             "value": "Netpause"
           }
         },
@@ -169,25 +169,25 @@
         },
         "he": {
           "stringUnit": {
-            "state": "new",
+            "state": "translated",
             "value": "Netpause"
           }
         },
         "hi": {
           "stringUnit": {
-            "state": "new",
+            "state": "translated",
             "value": "Netpause"
           }
         },
         "hr": {
           "stringUnit": {
-            "state": "new",
+            "state": "translated",
             "value": "Netpause"
           }
         },
         "hu": {
           "stringUnit": {
-            "state": "new",
+            "state": "translated",
             "value": "Netpause"
           }
         },
@@ -199,7 +199,7 @@
         },
         "nb": {
           "stringUnit": {
-            "state": "new",
+            "state": "translated",
             "value": "Netpause"
           }
         },
@@ -223,7 +223,7 @@
         },
         "sv": {
           "stringUnit": {
-            "state": "new",
+            "state": "translated",
             "value": "Netpause"
           }
         },
@@ -361,25 +361,25 @@
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "Instala una extensión del sistema para activar la monitorización de red."
+            "value": "Instal·la una extensió del sistema per activar la supervisió de xarxa."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zainstaluj rozszerzenie systemu, aby umożliwić monitorowanie sieci."
+            "value": "Nainstalujte systémové rozšíření pro povolení sledování sítě."
           }
         },
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Install a system extension to enable network monitoring."
+            "value": "Installér en systemudvidelse for at aktivere netværksovervågning."
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Install a system extension to enable network monitoring."
+            "value": "Εγκαταστήστε μια επέκταση συστήματος για να ενεργοποιήσετε την παρακολούθηση δικτύου."
           }
         },
         "es-419": {
@@ -391,79 +391,79 @@
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Install a system extension to enable network monitoring."
+            "value": "Asenna järjestelmälaajennus ottaaksesi verkon valvonnan käyttöön."
           }
         },
         "fr-CA": {
           "stringUnit": {
             "state": "translated",
-            "value": "Installez une extension système pour activer la surveillance réseau."
+            "value": "Installez une extension système pour activer la surveillance du réseau."
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "Install a system extension to enable network monitoring."
+            "value": "התקן הרחבת מערכת כדי להפעיל ניטור רשת."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Install a system extension to enable network monitoring."
+            "value": "नेटवर्क निगरानी सक्षम करने के लिए सिस्टम एक्सटेंशन इंस्टॉल करें।"
           }
         },
         "hr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Install a system extension to enable network monitoring."
+            "value": "Instaliraj sistemsko proširenje za omogućavanje nadzora mreže."
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Install a system extension to enable network monitoring."
+            "value": "Telepíts rendszerkiterjesztést a hálózatfigyelés engedélyezéséhez."
           }
         },
         "ms": {
           "stringUnit": {
             "state": "translated",
-            "value": "Instal ekstensi sistem untuk mengaktifkan pemantauan jaringan."
+            "value": "Pasang sambungan sistem untuk mendayakan pemantauan rangkaian."
           }
         },
         "nb": {
           "stringUnit": {
             "state": "translated",
-            "value": "Install a system extension to enable network monitoring."
+            "value": "Installer en systemutvidelse for å aktivere nettverksovervåking."
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Instale uma extensão do sistema para ativar o monitoramento de rede."
+            "value": "Instale uma extensão do sistema para ativar a monitorização de rede."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Installa un'estensione di sistema per abilitare il monitoraggio della rete."
+            "value": "Instalează o extensie de sistem pentru a activa monitorizarea rețelei."
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zainstaluj rozszerzenie systemu, aby umożliwić monitorowanie sieci."
+            "value": "Nainštalujte systémové rozšírenie na povolenie sledovania siete."
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Install a system extension to enable network monitoring."
+            "value": "Installera ett systemtillägg för att aktivera nätverksövervakning."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Установите системное расширение, чтобы включить мониторинг сети."
+            "value": "Встановіть системне розширення, щоб увімкнути моніторинг мережі."
           }
         }
       }
